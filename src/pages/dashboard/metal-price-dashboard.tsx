@@ -4,7 +4,6 @@
  * Focused on price transparency and formula breakdown
  */
 
-import { useState } from "react";
 import {
   Card,
   CardContent,

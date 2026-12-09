@@ -5,7 +5,6 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 
 // UI Components
 import { Button } from "@/components/ui/button";
@@ -93,7 +92,6 @@ const ProductPricingPage = () => {
   // axios returns response.data, so summaryData = { status, data: { product, pricing, ... } }
   const product = summaryData?.data?.product;
   const pricing = summaryData?.data?.pricing;
-  const breakdown = summaryData?.data?.breakdown;
   const metalRate = summaryData?.data?.metalRate;
   const pricingConfig = summaryData?.data?.pricingConfig;
 

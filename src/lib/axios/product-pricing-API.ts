@@ -19,8 +19,11 @@ export interface ProductPricingComponent {
   calculationType: "PER_GRAM" | "PERCENTAGE" | "FIXED";
   value: number;
   percentageOf?: "metalCost" | "subtotal";
-  metalPriceMode?: "AUTO" | "MANUAL";
+  metalPriceMode?: "AUTO" | "MANUAL" | null;
   manualMetalPrice?: number | null;
+  isActive?: boolean;
+  isVisible?: boolean;
+  sortOrder?: number;
   isFrozen: boolean;
   frozenValue?: number | null;
   frozenAt?: string | null;

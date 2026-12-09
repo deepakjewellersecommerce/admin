@@ -1,8 +1,75 @@
 import { authAPI } from "../axios/auth-API";
+import { adminRbacAPI, normalizeMe } from "../axios/admin-rbac-API";
+import { getFirstAllowedPath } from "@/config/nav";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+
+const unwrapAuthPayload = (data: any) =>
+  data?.data?.data ?? data?.data ?? data;
+
+const extractToken = (data: any): string | undefined => {
+  const innerPayload: any = unwrapAuthPayload(data);
+  let token: string | undefined =
+    innerPayload?.admin?.token ||
+    innerPayload?.token ||
+    innerPayload?.accessToken ||
+    innerPayload?.authToken;
+
+  if (!token && data?.headers) {
+    token =
+      data.headers["authorization"] ||
+      data.headers["Authorization"] ||
+      data.headers["x-access-token"];
+    if (typeof token === "string" && token.toLowerCase().startsWith("bearer ")) {
+      token = token.split(" ")[1];
+    }
+  }
+
+  return token;
+};
+
+async function finishSignIn(
+  data: any,
+  queryClient: any,
+  navigate: (path: string, options?: any) => void
+) {
+  const token = extractToken(data);
+  if (token) {
+    try {
+      const { setAuthToken } = await import("@/lib/utils/auth");
+      setAuthToken(token);
+      const mod = await import("@/lib/axios/instance");
+      mod.default.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+    } catch (e) {
+      console.warn("Could not persist auth token:", e);
+    }
+  }
+
+  // Resolve the first route this employee is allowed to see.
+  let landingPath = "/dashboard";
+  try {
+    const me = normalizeMe(await adminRbacAPI.getMe());
+    landingPath = getFirstAllowedPath(
+      me.isSuperAdmin,
+      me.permissions.map((permission) => permission.key)
+    );
+    queryClient.setQueryData(["admin-me"], me);
+  } catch (e) {
+    console.warn("Could not resolve landing route:", e);
+  }
+
+  try {
+    await queryClient.invalidateQueries({ queryKey: ["user"] });
+    await queryClient.invalidateQueries({ queryKey: ["admin-me"] });
+  } catch (e) {
+    console.warn("Could not refresh user caches:", e);
+  }
+
+  toast.success("Logged in successfully");
+  navigate(landingPath, { replace: true });
+}
 
 export const useAuthLogin = () => {
   const navigate = useNavigate();
@@ -10,102 +77,52 @@ export const useAuthLogin = () => {
 
   return useMutation({
     mutationFn: async (payload: unknown) => {
-      console.log('%c🚀 useAuthLogin: Starting login process', 'background: #2563eb; color: white; padding: 2px 4px; border-radius: 4px;');
-      console.log('Login payload:', payload);
-      
       // Clear any existing tokens before login attempt
       try {
-        const { clearAuthToken } = await import('@/lib/utils/auth');
+        const { clearAuthToken } = await import("@/lib/utils/auth");
         clearAuthToken();
-        console.log('%c🧹 Cleared existing auth tokens', 'color: #f59e0b');
       } catch (e) {
-        console.warn('Could not clear existing tokens:', e);
+        console.warn("Could not clear existing tokens:", e);
       }
-      
-      const response = await authAPI.loginUser(payload);
-  console.log('%c✅ useAuthLogin: Login API call successful', 'background: #059669; color: white; padding: 2px 4px; border-radius: 4px;');
-  console.log('Login response:', response);
-  console.log('Login response headers:', response?.headers);
-      return response;
+
+      return authAPI.loginUser(payload);
     },
     onSuccess: async (data) => {
-      console.log('%c🎉 useAuthLogin: Login successful, processing response', 'background: #059669; color: white; padding: 2px 4px; border-radius: 4px;');
-      console.log('Success data:', data);
-
-      // Try many common locations for access tokens (body/data/header)
-      let token: string | undefined;
-      try {
-        const anyData: any = data;
-        // Normalize inner payload: axios -> response.data.data for your server, or response.data for simpler APIs
-        const innerPayload = anyData?.data?.data ?? anyData?.data ?? anyData;
-
-        // Primary location for our backend: innerPayload.admin.token
-        token = innerPayload?.admin?.token || innerPayload?.token || innerPayload?.accessToken || innerPayload?.authToken;
-
-        // Fallback: try headers
-        if (!token && anyData?.headers) {
-          token = anyData.headers['authorization'] || anyData.headers['Authorization'] || anyData.headers['x-access-token'];
-          if (typeof token === 'string' && token.toLowerCase().startsWith('bearer ')) {
-            token = token.split(' ')[1];
-          }
-        }
-        // Also check headers
-        if (!token && anyData?.headers) {
-          token = anyData.headers['authorization'] || anyData.headers['Authorization'] || anyData.headers['x-access-token'];
-          // header might be "Bearer <token>", strip if present
-          if (typeof token === 'string' && token.toLowerCase().startsWith('bearer ')) {
-            token = token.split(' ')[1];
-          }
-        }
-      } catch (e) {
-        console.warn('Token extraction failed:', e);
-      }
-
-  console.log('%c🔎 Extracted token (pre-save):', 'color: #f59e0b', token ? (token.slice ? token.slice(0,8)+'...' : token) : null);
-  if (token) {
-        try {
-          // use centralized helper
-          const { setAuthToken } = await import('@/lib/utils/auth');
-          setAuthToken(token);
-          console.log('%c🔐 Saved auth token via helper', 'color: #2563eb', token?.slice?.(0, 8) + '...');
-          // set axios default header now
-          try {
-            const mod = await import('@/lib/axios/instance');
-            const axiosInstance = mod.default;
-            if (axiosInstance) axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-          } catch (e) {
-            console.warn('Could not set axios default header:', e);
-          }
-        } catch (e) {
-          console.warn('Could not persist token via helper:', e);
-        }
-      }
-
-      // Invalidate/refetch the user query so AuthGuard gets fresh user data
-      try {
-        await queryClient.invalidateQueries({ queryKey: ['user'] });
-        // Also attempt a direct fetch to ensure immediate availability
-        try {
-          await (queryClient.fetchQuery as any)(['user'], () => authAPI.getUser());
-        } catch (fetchErr) {
-          console.warn('fetchQuery for user failed:', fetchErr);
-        }
-      } catch (e) {
-        console.warn('Error invalidating/refetching user query:', e);
-      }
-
-      toast.success('Logged in successfully');
-
-      // Navigate to dashboard after a short delay to allow user query to resolve
-      setTimeout(() => navigate('/dashboard/'), 150);
+      const innerPayload: any = unwrapAuthPayload(data);
+      // TOTP challenge: no session yet, the login form collects the code.
+      if (innerPayload?.mfaRequired) return;
+      await finishSignIn(data, queryClient, navigate);
     },
     onError: (error: any) => {
-      console.log('%c❌ useAuthLogin: Login failed', 'background: #dc2626; color: white; padding: 2px 4px; border-radius: 4px;');
-      console.log('Login error:', error);
-      toast.error(error.response?.data?.error?.message ?? 'Error logging in');
+      toast.error(error.response?.data?.error?.message ?? "Error logging in");
     },
   });
 };
+
+/**
+ * Complete a TOTP challenge returned by the password step.
+ * POST /api/admin/auth/totp/verify { mfaToken, code }
+ */
+export const useVerifyLoginTotp = () => {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: { mfaToken: string; code: string }) =>
+      adminRbacAPI.verifyLoginTotp(payload),
+    onSuccess: async (data) => {
+      await finishSignIn(data, queryClient, navigate);
+    },
+    onError: (error: any) => {
+      toast.error(
+        error.response?.data?.error?.message ??
+          "Invalid authentication code"
+      );
+    },
+  });
+};
+
+export { unwrapAuthPayload };
 
 export const useGetUser = () => {
   return useQuery({

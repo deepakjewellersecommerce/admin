@@ -27,7 +27,6 @@ import { useGetNextSKU } from "@/lib/react-query/product-sequence-query";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Badge } from "../ui/badge";
 import { AlertCircle, Calculator, ChevronDown, ChevronUp, Info, Plus, ShieldCheck, Trash2, Upload, X } from "lucide-react";
-import { Alert, AlertDescription } from "../ui/alert";
 import {
   Select,
   SelectContent,

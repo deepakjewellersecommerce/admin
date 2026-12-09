@@ -320,7 +320,7 @@ export default function GstReportPage() {
                       tickFormatter={(v) => `₹${(v / 1000).toFixed(0)}K`}
                     />
                     <Tooltip
-                      formatter={(v: number, name: string) => [fmt(v), name]}
+                      formatter={(v: number | undefined, name: string | undefined) => [fmt(Number(v ?? 0)), name ?? ""]}
                     />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Bar dataKey="taxable" name="Taxable Value" fill="#a78bfa" radius={[3, 3, 0, 0]} />

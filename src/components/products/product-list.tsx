@@ -47,7 +47,7 @@ function ProductVariantsRow({ productId, colSpan }: { productId: string; colSpan
     const raw =
       data?.data?.data?.variants ??
       data?.data?.variants ??
-      data?.variants ??
+      (data as any)?.variants ??
       [];
     return Array.isArray(raw) ? raw : [];
   }, [data]);
