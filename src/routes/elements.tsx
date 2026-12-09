@@ -89,3 +89,10 @@ export const AnalyticsFinancialPage = Loadable(lazy(() => import("@/pages/dashbo
 
 // Reports
 export const GstReportPage = Loadable(lazy(() => import("@/pages/dashboard/gst-report")));
+
+// Warehouse (Phase 2)
+export const WarehouseOverviewPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/overview")));
+export const WarehouseTreePage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/tree")));
+export const WarehouseBoxesPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/boxes")));
+export const WarehouseBoxDetailPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/box-detail")));
+export const WarehouseMovementsPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/movements")));

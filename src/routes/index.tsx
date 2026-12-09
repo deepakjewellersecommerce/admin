@@ -60,6 +60,11 @@ import {
   AnalyticsOrdersPage,
   AnalyticsFinancialPage,
   GstReportPage,
+  WarehouseOverviewPage,
+  WarehouseTreePage,
+  WarehouseBoxesPage,
+  WarehouseBoxDetailPage,
+  WarehouseMovementsPage,
 } from "./elements";
 import ProductRatingList from "@/components/product-rating/product-rating-list";
 import UpdateRatingForm from "@/components/review/update-review-form";
@@ -133,6 +138,27 @@ export default function Router() {
         {
           path: "reports/gst",
           element: <GstReportPage />,
+        },
+        // Warehouse routes (Phase 2)
+        {
+          path: "warehouse",
+          element: <WarehouseOverviewPage />,
+        },
+        {
+          path: "warehouse/tree",
+          element: <WarehouseTreePage />,
+        },
+        {
+          path: "warehouse/boxes",
+          element: <WarehouseBoxesPage />,
+        },
+        {
+          path: "warehouse/boxes/:id",
+          element: <WarehouseBoxDetailPage />,
+        },
+        {
+          path: "warehouse/movements",
+          element: <WarehouseMovementsPage />,
         },
         {
           path: "coupons/list",

@@ -1,14 +1,24 @@
-import { useState } from "react";
-import dayjs from "dayjs";
 import {
   useInventoryHealth,
   useStockTurnover,
   useInventoryValuationTrend,
 } from "@/lib/react-query/dashboard-analytics-query";
+import {
+  useGetInventoryReport,
+  useGetStockBalances,
+} from "@/lib/react-query/warehouse-query";
+import {
+  asBalances,
+  asReport,
+  fmtNumber,
+  fmtWeight,
+  nodeLabel,
+  productLabel,
+  productSku,
+} from "@/components/warehouse/warehouse-helpers";
 import { formatCurrency, MetricSkeleton, InfoTip } from "@/lib/analytics-utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid,
@@ -20,12 +30,23 @@ const AnalyticsInventory = () => {
   const { data: healthRaw, isLoading: isLoadingHealth } = useInventoryHealth();
   const { data: turnoverRaw, isLoading: isLoadingTurnover } = useStockTurnover();
   const { data: trendRaw, isLoading: isLoadingTrend } = useInventoryValuationTrend();
+  const { data: reportRaw } = useGetInventoryReport();
+  const { data: balancesRaw, isLoading: isLoadingBalances } = useGetStockBalances({ limit: 10 });
 
   // Hooks return { data: actualValue } — unwrap one extra level
   const healthData = healthRaw?.data ?? healthRaw;
   const trendData = trendRaw?.data ?? trendRaw;
   const inventoryStats = healthData ?? { valuation: 0, totalStockCount: 0, stuckStock: { count: 0, items: [] } };
   const turnoverList: any[] = Array.isArray(turnoverRaw) ? turnoverRaw : (turnoverRaw?.data ?? []);
+
+  const warehouseReport = asReport(reportRaw);
+  const warehouseBalances = asBalances(balancesRaw);
+
+  // StockBalance is the system of record for valuation and units after Phase 2.
+  const valuation = warehouseReport.totalValuation ?? warehouseReport.valuation ?? trendData?.totalValuation ?? 0;
+  const totalUnits = warehouseReport.totalQuantity ?? warehouseReport.totalPieces ?? trendData?.totalStock ?? 0;
+  const totalProducts = warehouseReport.totalProducts ?? warehouseReport.products ?? trendData?.totalProducts ?? 0;
+  const totalNetWeight = warehouseReport.totalNetWeight ?? warehouseReport.netWeight;
 
   return (
     <div className="space-y-6">
@@ -43,15 +64,15 @@ const AnalyticsInventory = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Card>
             <CardHeader className="pb-2"><CardDescription>Total Valuation<InfoTip text="Sum of (stock quantity × cost price) for all active products" /></CardDescription></CardHeader>
-            <CardContent><div className="text-2xl font-bold">{formatCurrency(trendData?.totalValuation || 0)}</div></CardContent>
+            <CardContent><div className="text-2xl font-bold">{formatCurrency(valuation)}</div></CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-2"><CardDescription>Total Stock Units<InfoTip text="Total available inventory units across all products" /></CardDescription></CardHeader>
-            <CardContent><div className="text-2xl font-bold">{(trendData?.totalStock || 0).toLocaleString("en-IN")}</div></CardContent>
+            <CardContent><div className="text-2xl font-bold">{fmtNumber(totalUnits)}</div></CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-2"><CardDescription>Active Products<InfoTip text="Number of products currently in stock" /></CardDescription></CardHeader>
-            <CardContent><div className="text-2xl font-bold">{trendData?.totalProducts || 0}</div></CardContent>
+            <CardContent><div className="text-2xl font-bold">{fmtNumber(totalProducts)}</div></CardContent>
           </Card>
         </div>
       )}
@@ -93,6 +114,49 @@ const AnalyticsInventory = () => {
           </Card>
         </div>
       )}
+
+      {/* StockBalance (Phase 2 warehouse ledger) */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Stock Balances</CardTitle>
+          <CardDescription>
+            Current quantity, reservations and weight by warehouse node.{" "}
+            {totalNetWeight != null ? `Total net weight ${fmtWeight(totalNetWeight)}.` : ""}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {isLoadingBalances ? (
+            <div className="flex items-center justify-center h-24"><RefreshCw className="h-6 w-6 animate-spin" /></div>
+          ) : warehouseBalances.length === 0 ? (
+            <p className="text-center text-muted-foreground py-8">No stock balances available</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Node</TableHead>
+                  <TableHead>Product</TableHead>
+                  <TableHead>SKU</TableHead>
+                  <TableHead className="text-right">Quantity</TableHead>
+                  <TableHead className="text-right">Reserved</TableHead>
+                  <TableHead className="text-right">Net Weight</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {warehouseBalances.map((balance: any) => (
+                  <TableRow key={balance._id}>
+                    <TableCell className="font-mono text-sm">{nodeLabel(balance.node)}</TableCell>
+                    <TableCell className="font-medium">{productLabel(balance.product)}</TableCell>
+                    <TableCell className="font-mono text-xs">{productSku(balance.product)}</TableCell>
+                    <TableCell className="text-right">{fmtNumber(balance.quantity)}</TableCell>
+                    <TableCell className="text-right">{fmtNumber(balance.reserved)}</TableCell>
+                    <TableCell className="text-right">{fmtWeight(balance.totalNetWeight)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Stock Turnover Table */}
       <Card>
