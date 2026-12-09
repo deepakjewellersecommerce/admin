@@ -165,6 +165,8 @@ export interface PricingComponent {
   formula?: string | null;
   formulaChips?: string[];
   percentageOf?: string;
+  metalPriceMode?: "AUTO" | "MANUAL" | null;
+  manualMetalPrice?: number | null;
   isFrozen: boolean;
   frozenValue?: number | null;
   frozenAt?: string | null;

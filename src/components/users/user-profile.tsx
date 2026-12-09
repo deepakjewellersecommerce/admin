@@ -427,7 +427,7 @@ const UserProfile = () => {
                       width={110}
                       tick={{ fontSize: 12 }}
                     />
-                    <Tooltip formatter={(v: any, name: string) => [fmt(Number(v)), name === "totalSpent" ? "Spent" : name]} />
+                    <Tooltip formatter={(v: any, name?: string) => [fmt(Number(v)), name === "totalSpent" ? "Spent" : name ?? ""]} />
                     <Bar dataKey="totalSpent" fill="#7c3aed" radius={[0, 3, 3, 0]} />
                   </BarChart>
                 </ResponsiveContainer>

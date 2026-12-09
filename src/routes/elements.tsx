@@ -89,3 +89,10 @@ export const AnalyticsFinancialPage = Loadable(lazy(() => import("@/pages/dashbo
 
 // Reports
 export const GstReportPage = Loadable(lazy(() => import("@/pages/dashboard/gst-report")));
+
+// Phase 1 — RBAC, employees, security settings
+export const ForbiddenPage = Loadable(lazy(() => import('@/pages/dashboard/forbidden')));
+export const RolesPage = Loadable(lazy(() => import('@/pages/dashboard/roles/roles')));
+export const EmployeesPage = Loadable(lazy(() => import('@/pages/dashboard/employees/employees')));
+export const SecuritySettingsPage = Loadable(lazy(() => import('@/pages/dashboard/settings/security')));
+export const AccessSettingsPage = Loadable(lazy(() => import('@/pages/dashboard/settings/access')));

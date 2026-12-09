@@ -80,13 +80,6 @@ import {
 import { useGetAllMetalPrices } from "@/lib/react-query/metal-price-query";
 import { PricingComponent } from "@/lib/axios/category-hierarchy-API";
 
-interface BreakdownComponent {
-  componentKey: string;
-  componentName: string;
-  value: number;
-  calculatedValue?: number;
-}
-
 const SubcategoryListPage = () => {
   const { categoryId, subId } = useParams<{ categoryId: string; subId?: string }>();
   const navigate = useNavigate();

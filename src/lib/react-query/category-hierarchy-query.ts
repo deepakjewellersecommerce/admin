@@ -103,7 +103,8 @@ export const useGetMaterial = (id: string) => {
 export const useCreateMaterial = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: Partial<Material>) => categoryHierarchyAPI.createMaterial(data),
+    mutationFn: (data: Partial<Material> & { metalGroupId?: string }) =>
+      categoryHierarchyAPI.createMaterial(data),
     onSuccess: () => {
       toast.success("Material created successfully!");
       queryClient.invalidateQueries({ queryKey: ["categoryHierarchy", "materials"] });

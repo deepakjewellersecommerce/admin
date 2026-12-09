@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import dayjs from "dayjs";
 import {
   useOrderFunnel,
@@ -8,7 +8,7 @@ import {
   useTopCategories,
   useTopLocations,
 } from "@/lib/react-query/dashboard-analytics-query";
-import { formatCurrency, MetricSkeleton, InfoTip } from "@/lib/analytics-utils";
+import { formatCurrency, InfoTip } from "@/lib/analytics-utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";

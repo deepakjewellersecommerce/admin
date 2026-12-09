@@ -7,8 +7,7 @@ import { useGetOrders } from "@/lib/react-query/order-query";
 import { OrderColumns } from "./order-columns";
 import { orderAPI } from "@/lib/axios/order-API";
 import * as XLSX from "xlsx";
-import { Card, CardContent, CardHeader, CardDescription } from "../ui/card";
-import { Badge } from "../ui/badge";
+import { Card, CardContent, CardDescription } from "../ui/card";
 import { Button } from "../ui/button";
 import { Box, Check, Coins, RefreshCw, Users } from "lucide-react";
 

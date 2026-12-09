@@ -1,5 +1,3 @@
-import { useState } from "react";
-import dayjs from "dayjs";
 import {
   useInventoryHealth,
   useStockTurnover,
@@ -8,7 +6,6 @@ import {
 import { formatCurrency, MetricSkeleton, InfoTip } from "@/lib/analytics-utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid,
