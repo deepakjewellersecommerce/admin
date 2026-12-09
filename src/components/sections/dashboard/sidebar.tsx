@@ -7,7 +7,6 @@ import {
   Box,
   ChevronDown,
   Coins,
-  Gift,
   Layers,
   PenBox,
   Receipt,
@@ -23,6 +22,10 @@ import {
   Rocket,
   FileSpreadsheet,
   History,
+  Warehouse,
+  Boxes,
+  FolderTree,
+  ArrowLeftRight,
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -55,6 +58,10 @@ const dashboardGroup: NavGroup = {
 
 // Standalone nav items
 const standaloneItems: NavItem[] = [
+  { label: "Warehouse", icon: Warehouse, href: "/warehouse" },
+  { label: "Warehouse Tree", icon: FolderTree, href: "/warehouse/tree" },
+  { label: "Boxes", icon: Boxes, href: "/warehouse/boxes" },
+  { label: "Movements", icon: ArrowLeftRight, href: "/warehouse/movements" },
   { label: "Users", icon: Users, href: "/users/list" },
   { label: "Orders", icon: ShoppingCart, href: "/orders/list" },
   { label: "Products", icon: Box, href: "/products/list" },
