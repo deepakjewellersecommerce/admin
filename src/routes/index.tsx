@@ -78,6 +78,8 @@ import {
   TransfersPage,
   GatePassSlaPage,
   HardwarePage,
+  CustomerKycPage,
+  KycRetentionPage,
 } from "./elements";
 import ProductRatingList from "@/components/product-rating/product-rating-list";
 import UpdateRatingForm from "@/components/review/update-review-form";
@@ -139,6 +141,14 @@ export default function Router() {
         {
           path: "settings/access",
           element: protect("settings.view", <AccessSettingsPage />),
+        },
+        {
+          path: "settings/kyc-retention",
+          element: protect("settings.view", <KycRetentionPage />),
+        },
+        {
+          path: "customers/:id/kyc",
+          element: protect("customers.kyc_view", <CustomerKycPage />),
         },
         { path: "forbidden", element: <ForbiddenPage /> },
 
