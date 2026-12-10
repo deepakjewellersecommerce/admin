@@ -80,6 +80,9 @@ import {
   HardwarePage,
   CustomerKycPage,
   KycRetentionPage,
+  InvoicesPage,
+  InvoiceDetailPage,
+  GstSettingsPage,
 } from "./elements";
 import ProductRatingList from "@/components/product-rating/product-rating-list";
 import UpdateRatingForm from "@/components/review/update-review-form";
@@ -151,6 +154,10 @@ export default function Router() {
           element: protect("customers.kyc_view", <CustomerKycPage />),
         },
         { path: "forbidden", element: <ForbiddenPage /> },
+        // Phase 7 — GST invoices and provider configuration
+        { path: "invoices", element: protect("invoices.view", <InvoicesPage />) },
+        { path: "invoices/:id", element: protect("invoices.view", <InvoiceDetailPage />) },
+        { path: "settings/gst", element: protect("invoices.configure", <GstSettingsPage />) },
 
         // Analytics Routes
         {
