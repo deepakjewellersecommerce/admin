@@ -115,3 +115,8 @@ export const GatePassesPage = Loadable(lazy(() => import("@/pages/dashboard/ware
 export const GatePassDetailPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/gate-pass-detail")));
 export const TransfersPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/transfers")));
 export const GatePassSlaPage = Loadable(lazy(() => import("@/pages/dashboard/settings/gate-pass-sla")));
+
+// Phase 7 — GST invoices and settings
+export const InvoicesPage = Loadable(lazy(() => import("@/pages/dashboard/invoices/invoices")));
+export const InvoiceDetailPage = Loadable(lazy(() => import("@/pages/dashboard/invoices/invoice-detail")));
+export const GstSettingsPage = Loadable(lazy(() => import("@/pages/dashboard/settings/gst")));

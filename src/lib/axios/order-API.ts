@@ -38,7 +38,7 @@ export const orderAPI = {
         return instance.get(`/admin/order/${id}/invoice`, { responseType: 'blob' });
     },
     getGstReport: async (year: number, month?: number) => {
-        return instance.get('/admin/order/gst-report', {
+        return instance.get('/admin/reports/gst', {
             params: { year, month: month ?? undefined },
         });
     },
