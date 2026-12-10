@@ -73,6 +73,10 @@ import {
   WarehouseBoxesPage,
   WarehouseBoxDetailPage,
   WarehouseMovementsPage,
+  GatePassesPage,
+  GatePassDetailPage,
+  TransfersPage,
+  GatePassSlaPage,
   HardwarePage,
 } from "./elements";
 import ProductRatingList from "@/components/product-rating/product-rating-list";
@@ -189,6 +193,10 @@ export default function Router() {
           path: "warehouse/movements",
           element: <WarehouseMovementsPage />,
         },
+        { path: "warehouse/transfers", element: protect("inventory.view", <TransfersPage />) },
+        { path: "warehouse/gate-passes", element: protect("gatepass.view", <GatePassesPage />) },
+        { path: "warehouse/gate-passes/:id", element: protect("gatepass.view", <GatePassDetailPage />) },
+        { path: "settings/gate-pass-sla", element: protect("gatepass.configure_sla", <GatePassSlaPage />) },
         {
           path: "coupons/list",
           element: protect("catalog.edit", <CouponsList />),

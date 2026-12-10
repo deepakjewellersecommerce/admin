@@ -108,3 +108,7 @@ export const WarehouseTreePage = Loadable(lazy(() => import("@/pages/dashboard/w
 export const WarehouseBoxesPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/boxes")));
 export const WarehouseBoxDetailPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/box-detail")));
 export const WarehouseMovementsPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/movements")));
+export const GatePassesPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/gate-passes")));
+export const GatePassDetailPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/gate-pass-detail")));
+export const TransfersPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/transfers")));
+export const GatePassSlaPage = Loadable(lazy(() => import("@/pages/dashboard/settings/gate-pass-sla")));

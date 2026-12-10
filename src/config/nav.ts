@@ -21,6 +21,8 @@ import {
   UserCog,
   Users,
   UsersRound,
+  ArrowLeftRight,
+  ClipboardCheck,
   type LucideIcon,
 } from "lucide-react";
 
@@ -95,6 +97,15 @@ export const navGroups: NavGroup[] = [
       { label: "Access Settings", href: "/settings/access", permission: "settings.view", icon: Layers },
       { label: "Web Settings", href: "/settings/web", permission: "settings.edit", icon: Settings2 },
       { label: "Notifications", href: "/notifications", permission: "dashboard.view", icon: Receipt },
+    ],
+  },
+  {
+    label: "Warehouse",
+    icon: Box,
+    items: [
+      { label: "Transfers", href: "/warehouse/transfers", permission: "inventory.view", icon: ArrowLeftRight },
+      { label: "Gate Passes", href: "/warehouse/gate-passes", permission: "gatepass.view", icon: ClipboardCheck },
+      { label: "Gate-pass SLA", href: "/settings/gate-pass-sla", permission: "gatepass.configure_sla", icon: ShieldCheck },
     ],
   },
 ];
