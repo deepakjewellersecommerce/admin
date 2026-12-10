@@ -36,6 +36,7 @@ import {
 } from "../ui/select";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
+import { BoxNumberCombobox } from "../warehouse/box-number-combobox";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -832,7 +833,6 @@ const ProductFormV2 = () => {
 
           // Submit variants sequentially
           if (variants.length > 0 && productId) {
-            let submitted = 0;
             let failed = 0;
 
             const submitNext = (i: number) => {
@@ -866,7 +866,6 @@ const ProductFormV2 = () => {
                 },
                 {
                   onSuccess: () => {
-                    submitted++;
                     submitNext(i + 1);
                   },
                   onError: () => {
@@ -1100,13 +1099,19 @@ const ProductFormV2 = () => {
                   <FormInput control={form.control} name="productSlug" label="Product Slug" placeholder="product-slug" />
                   <div>
                     <Label htmlFor="boxNumber">Box Number *</Label>
-                    <Input
+                    <BoxNumberCombobox
                       id="boxNumber"
-                      type="number"
-                      min="1"
-                      {...form.register("boxNumber", { valueAsNumber: true })}
-                      placeholder="1"
+                      value={boxNumber || 0}
+                      onChange={(value) =>
+                        form.setValue("boxNumber", value, {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        })
+                      }
                     />
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Resolves the matching {"BOX{n}"} node. New numbers can be created with warehouse defaults.
+                    </p>
                     {form.formState.errors.boxNumber && (
                       <p className="text-sm text-red-500 mt-1">{form.formState.errors.boxNumber.message}</p>
                     )}

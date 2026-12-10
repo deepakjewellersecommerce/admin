@@ -96,3 +96,9 @@ export const RolesPage = Loadable(lazy(() => import('@/pages/dashboard/roles/rol
 export const EmployeesPage = Loadable(lazy(() => import('@/pages/dashboard/employees/employees')));
 export const SecuritySettingsPage = Loadable(lazy(() => import('@/pages/dashboard/settings/security')));
 export const AccessSettingsPage = Loadable(lazy(() => import('@/pages/dashboard/settings/access')));
+// Warehouse (Phase 2)
+export const WarehouseOverviewPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/overview")));
+export const WarehouseTreePage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/tree")));
+export const WarehouseBoxesPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/boxes")));
+export const WarehouseBoxDetailPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/box-detail")));
+export const WarehouseMovementsPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/movements")));

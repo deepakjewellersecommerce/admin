@@ -1,7 +1,8 @@
 import DashboardCard from "@/components/dashboard/card";
 import LowStockAlert from "@/components/products/low-stock-alert";
 import { useDashboardData } from "@/lib/react-query/auth-query";
-import { useGetLowStockProducts } from "@/lib/react-query/product-query";
+import { useGetWarehouseLowStock } from "@/lib/react-query/warehouse-query";
+import { asBalances } from "@/components/warehouse/warehouse-helpers";
 import { useGetAllMetalPrices } from "@/lib/react-query/metal-price-query";
 import {
   useRevenueTrends,
@@ -100,7 +101,7 @@ const DashboardHome = () => {
   ], []);
 
   const { data } = useDashboardData(dateRange);
-  const { data: lowStockData, isLoading: isLoadingLowStock } = useGetLowStockProducts(5);
+  const { data: lowStockData, isLoading: isLoadingLowStock } = useGetWarehouseLowStock({ threshold: 5, limit: 10 });
   const { data: metalPricesData } = useGetAllMetalPrices();
 
   // Revenue trend & repeat rate for growth KPIs
@@ -113,7 +114,7 @@ const DashboardHome = () => {
   const repeatData = repeatRaw?.data ?? repeatRaw;
   const kpiData = kpiRaw?.data ?? kpiRaw;
 
-  const lowStockItems = useMemo(() => lowStockData?.data?.data?.items || [], [lowStockData]);
+  const lowStockItems = useMemo(() => asBalances(lowStockData), [lowStockData]);
   const metalPrices = useMemo(() => metalPricesData?.data?.prices || metalPricesData?.prices || [], [metalPricesData]);
 
   const { orderMetrics, productMetrics, customerMetrics } = useMemo(() => {
