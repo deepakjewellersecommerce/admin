@@ -37,7 +37,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -64,7 +63,6 @@ import {
   useUpdateItem,
   useUpdateCategory,
   useGetCategoryImpact,
-  useGetAllMetalGroups,
 } from "@/lib/react-query/category-hierarchy-query";
 
 const CategoryHierarchyPage = () => {
@@ -90,7 +88,6 @@ const CategoryHierarchyPage = () => {
   const { data: categoriesData, isLoading: isLoadingCategories } = useGetAllCategories({
     includeInactive: true,
   });
-  const { data: metalGroupsData } = useGetAllMetalGroups();
 
   // Impact query for edit confirmation
   const { data: impactData, isLoading: isLoadingImpact } = useGetCategoryImpact(
@@ -111,7 +108,6 @@ const CategoryHierarchyPage = () => {
   const genders = gendersData?.data?.genders || gendersData?.genders || [];
   const items = itemsData?.data?.items || itemsData?.items || [];
   const categories = categoriesData?.data?.categories || categoriesData?.categories || [];
-  const metalGroups = metalGroupsData?.data?.metalGroups || metalGroupsData?.metalGroups || [];
 
   // Update preview ID when form data changes
   useEffect(() => {

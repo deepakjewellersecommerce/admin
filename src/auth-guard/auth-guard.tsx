@@ -1,11 +1,10 @@
-
 import Logo from '@/components/common/logo';
-import { useGetUser } from '@/lib/react-query/auth-query';
+import { useCan } from '@/hooks/use-can';
 import { Fragment, PropsWithChildren } from 'react';
 import { Navigate } from 'react-router-dom';
 
 const AuthGuard = ({ children }: PropsWithChildren) => {
-    const { isLoading, isError } = useGetUser();
+    const { isLoading, isError } = useCan();
 
     if (isLoading)
         return (
@@ -19,7 +18,7 @@ const AuthGuard = ({ children }: PropsWithChildren) => {
     if (isError) {
         return <Navigate to="/auth/login" />;
     }
-    
+
     return <Fragment>{children}</Fragment>;
 };
 

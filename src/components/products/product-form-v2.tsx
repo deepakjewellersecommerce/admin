@@ -10,7 +10,7 @@ import { ComboboxSelect } from "../ui/combobox";
 import FormProvider from "../form/FormProvider";
 import { useMemo, useEffect, useState, useRef } from "react";
 import FormSwitch from "../form/form-switch";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
   useGetAllMaterials,
@@ -27,7 +27,6 @@ import { useGetNextSKU } from "@/lib/react-query/product-sequence-query";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Badge } from "../ui/badge";
 import { AlertCircle, Calculator, ChevronDown, ChevronUp, Info, Plus, ShieldCheck, Trash2, Upload, X } from "lucide-react";
-import { Alert, AlertDescription } from "../ui/alert";
 import {
   Select,
   SelectContent,
@@ -37,6 +36,8 @@ import {
 } from "../ui/select";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
+import { BoxNumberCombobox } from "../warehouse/box-number-combobox";
+import { ScaleWeightInput } from "../hardware/scale-weight-input";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -48,6 +49,10 @@ interface VariantForm {
   color: string;
   grossWeight: string;
   netWeight: string;
+  grossWeightCaptureId: string;
+  netWeightCaptureId: string;
+  grossWeightReady: boolean;
+  netWeightReady: boolean;
   stock: string;
   price: string;
   discountType: "FIXED" | "PERCENTAGE";
@@ -226,6 +231,10 @@ const newVariant = (): VariantForm => ({
   color: "",
   grossWeight: "",
   netWeight: "",
+  grossWeightCaptureId: "",
+  netWeightCaptureId: "",
+  grossWeightReady: false,
+  netWeightReady: false,
   stock: "",
   price: "",
   discountType: "FIXED",
@@ -384,27 +393,31 @@ function VariantRow({ variant, index, onChange, onAddImages, onRemoveImage, onRe
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label className="text-sm font-medium mb-1 block">Gross Weight (grams)</Label>
-              <Input
-                type="text"
-                inputMode="decimal"
-                value={variant.grossWeight}
-                onChange={(e) => onChange(variant.id, "grossWeight", e.target.value)}
-                placeholder="e.g. 5.250"
-              />
-            </div>
-            <div>
-              <Label className="text-sm font-medium mb-1 block">Net Weight (grams)</Label>
-              <Input
-                type="text"
-                inputMode="decimal"
-                value={variant.netWeight}
-                onChange={(e) => onChange(variant.id, "netWeight", e.target.value)}
-                placeholder="e.g. 4.800"
-              />
-            </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <ScaleWeightInput
+              label="Gross Weight"
+              required
+              value={variant.grossWeight}
+              entityType="PRODUCT_VARIANT"
+              onChange={(value, capture) => {
+                onChange(variant.id, "grossWeight", value);
+                onChange(variant.id, "grossWeightCaptureId", capture?.captureId ?? "");
+              }}
+              onStatusChange={(status) => onChange(variant.id, "grossWeightReady", status.ready)}
+              helperText="Captured from the registered scale only."
+            />
+            <ScaleWeightInput
+              label="Net Weight"
+              required
+              value={variant.netWeight}
+              entityType="PRODUCT_VARIANT"
+              onChange={(value, capture) => {
+                onChange(variant.id, "netWeight", value);
+                onChange(variant.id, "netWeightCaptureId", capture?.captureId ?? "");
+              }}
+              onStatusChange={(status) => onChange(variant.id, "netWeightReady", status.ready)}
+              helperText="Metal content weight, captured from the scale."
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -524,6 +537,9 @@ const ProductFormV2 = () => {
 
   // Variants
   const [variants, setVariants] = useState<VariantForm[]>([]);
+  const scaleBlocked =
+    variants.length > 0 &&
+    variants.some((variant) => !variant.grossWeightReady || !variant.netWeightReady);
 
   // Hierarchy selection state
   const [selectedMaterialId, setSelectedMaterialId] = useState<string>("");
@@ -791,6 +807,16 @@ const ProductFormV2 = () => {
   const onSubmit = async (data: ProductFormData) => {
     toast.dismiss();
 
+    if (
+      variants.length > 0 &&
+      variants.some((variant) => !variant.grossWeightReady || !variant.netWeightReady)
+    ) {
+      toast.error(
+        "Every variant weight must come from a live scale. Reconnect the scale or use a super-admin break-glass override."
+      );
+      return;
+    }
+
     try {
       const formData = new FormData();
 
@@ -833,7 +859,6 @@ const ProductFormV2 = () => {
 
           // Submit variants sequentially
           if (variants.length > 0 && productId) {
-            let submitted = 0;
             let failed = 0;
 
             const submitNext = (i: number) => {
@@ -859,6 +884,8 @@ const ProductFormV2 = () => {
                   color: v.color || undefined,
                   grossWeight: v.grossWeight ? Number(v.grossWeight) : undefined,
                   netWeight: v.netWeight ? Number(v.netWeight) : undefined,
+                  grossWeightCaptureId: v.grossWeightCaptureId || undefined,
+                  netWeightCaptureId: v.netWeightCaptureId || undefined,
                   stock: Number(v.stock),
                   price: Number(v.price),
                   salePrice: computeSalePrice(Number(v.price), v.discountType, v.discountValue),
@@ -867,7 +894,6 @@ const ProductFormV2 = () => {
                 },
                 {
                   onSuccess: () => {
-                    submitted++;
                     submitNext(i + 1);
                   },
                   onError: () => {
@@ -1101,13 +1127,19 @@ const ProductFormV2 = () => {
                   <FormInput control={form.control} name="productSlug" label="Product Slug" placeholder="product-slug" />
                   <div>
                     <Label htmlFor="boxNumber">Box Number *</Label>
-                    <Input
+                    <BoxNumberCombobox
                       id="boxNumber"
-                      type="number"
-                      min="1"
-                      {...form.register("boxNumber", { valueAsNumber: true })}
-                      placeholder="1"
+                      value={boxNumber || 0}
+                      onChange={(value) =>
+                        form.setValue("boxNumber", value, {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        })
+                      }
                     />
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Resolves the matching {"BOX{n}"} node. New numbers can be created with warehouse defaults.
+                    </p>
                     {form.formState.errors.boxNumber && (
                       <p className="text-sm text-red-500 mt-1">{form.formState.errors.boxNumber.message}</p>
                     )}
@@ -1197,6 +1229,19 @@ const ProductFormV2 = () => {
                 <p className="text-xs text-muted-foreground mt-2">Upload one or more images. First image is used as the main product thumbnail.</p>
               </CardContent>
             </Card>
+
+            {scaleBlocked && (
+              <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <AlertCircle size={16} className="mt-0.5 shrink-0" />
+                <span>
+                  Scale capture is required for every variant weight. Reconnect the
+                  scale, or use a super-admin break-glass override.{" "}
+                  <Link to="/dashboard/hardware" className="font-medium underline">
+                    Open hardware diagnostics
+                  </Link>
+                </span>
+              </div>
+            )}
 
             {/* Variants */}
             <Card>
@@ -1315,7 +1360,7 @@ const ProductFormV2 = () => {
                 )}
 
                 <div className="pt-4 border-t">
-                  <Button type="submit" className="w-full" disabled={isPending}>
+                  <Button type="submit" className="w-full" disabled={isPending || scaleBlocked}>
                     {isPending ? (
                       <div className="flex items-center gap-2">
                         <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">

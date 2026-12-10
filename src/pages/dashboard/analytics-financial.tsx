@@ -83,6 +83,8 @@ const CustomWaterfallBar = ({ x, y, width, height, fill }: any) => {
 };
 
 // Dashed horizontal connector lines drawn at the running-total level between each bar
+const SafeBarChart = BarChart as any;
+
 const ConnectorLines = ({ waterfallData: data, xAxisMap, yAxisMap }: any) => {
   if (!xAxisMap || !yAxisMap || !data?.length) return null;
   const xAxis = xAxisMap[0] ?? Object.values(xAxisMap as Record<string, any>)[0];
@@ -326,7 +328,7 @@ const AnalyticsFinancial = () => {
           <Card>
             <CardContent className="pt-6">
               <ResponsiveContainer width="100%" height={380}>
-                <BarChart
+                <SafeBarChart
                   data={waterfallData}
                   margin={{ top: 24, right: 20, left: 10, bottom: 40 }}
                   barCategoryGap="15%"
@@ -355,7 +357,7 @@ const AnalyticsFinancial = () => {
                       style={{ fontSize: 11, fill: "#374151", fontWeight: 600 }}
                     />
                   </Bar>
-                </BarChart>
+                </SafeBarChart>
               </ResponsiveContainer>
               <div className="flex items-center gap-6 justify-center mt-3 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1.5">

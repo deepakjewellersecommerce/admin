@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getAuthToken } from '@/lib/utils/auth';
+import { clearAuthToken, getAuthToken } from '@/lib/utils/auth';
 
 // In development, use the Vite proxy (/api prefix)
 // In production, use the environment variable or default URL
@@ -79,6 +79,23 @@ instance.interceptors.response.use(function (response) {
   const startTime = error.config ? timingMap.get(error.config) : null;
   const duration = startTime ? Date.now() - startTime : -1;
   if (error.config) timingMap.delete(error.config);
+
+  // Session expired / token invalidated: drop the token and force re-login.
+  const status = error.response?.status;
+  const url: string = error.config?.url ?? "";
+  const isAuthEndpoint =
+    url.includes("/admin/signin") || url.includes("/admin/auth/totp/verify");
+
+  if (status === 401 && !isAuthEndpoint) {
+    clearAuthToken();
+    delete instance.defaults.headers.common["Authorization"];
+    if (
+      typeof window !== "undefined" &&
+      window.location.pathname !== "/auth/login"
+    ) {
+      window.location.assign("/auth/login");
+    }
+  }
   
   console.group(`❌ API Error: ${error.config?.method?.toUpperCase()} ${error.config?.url}`);
   console.log(`Time: ${duration}ms`);

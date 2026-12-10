@@ -696,7 +696,7 @@ const UpdateProductForm = () => {
     const raw =
       variantsData?.data?.data?.variants ??
       variantsData?.data?.variants ??
-      variantsData?.variants ??
+      (variantsData as any)?.variants ??
       [];
     if (!Array.isArray(raw) || raw.length === 0) {
       setVariantsInitialized(true);

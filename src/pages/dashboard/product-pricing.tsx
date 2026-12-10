@@ -5,7 +5,6 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 
 // UI Components
 import { Button } from "@/components/ui/button";
@@ -50,6 +49,8 @@ import {
   Eye,
   EyeOff,
   RefreshCw,
+  SlidersHorizontal,
+  Zap,
 } from "lucide-react";
 
 // Hooks
@@ -93,7 +94,6 @@ const ProductPricingPage = () => {
   // axios returns response.data, so summaryData = { status, data: { product, pricing, ... } }
   const product = summaryData?.data?.product;
   const pricing = summaryData?.data?.pricing;
-  const breakdown = summaryData?.data?.breakdown;
   const metalRate = summaryData?.data?.metalRate;
   const pricingConfig = summaryData?.data?.pricingConfig;
 
@@ -349,18 +349,42 @@ const ProductPricingPage = () => {
       </AlertDialog>
 
       {/* Header */}
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <DollarSign className="h-6 w-6" />
-            Product Pricing
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {product.productTitle} ({product.skuNo})
-          </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold flex items-center gap-2">
+              <DollarSign className="h-6 w-6" />
+              Product Pricing
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {product.productTitle} ({product.skuNo})
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              navigate(
+                `/dashboard/pricing/configurator?scopeType=PRODUCT&scopeId=${productId}`
+              )
+            }
+          >
+            <SlidersHorizontal className="mr-2 h-4 w-4" />
+            Open in Configurator
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate("/dashboard/pricing/hot-swap")}
+          >
+            <Zap className="mr-2 h-4 w-4" />
+            Hot-Swap Policies
+          </Button>
         </div>
       </div>
 

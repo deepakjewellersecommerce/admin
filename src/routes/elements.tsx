@@ -80,6 +80,10 @@ export const AddSubcategoryPage = Loadable(lazy(() => import("@/pages/dashboard/
 export const ProductPricingPage = Loadable(lazy(() => import("@/pages/dashboard/product-pricing")));
 export const MetalPriceHistoryPage = Loadable(lazy(() => import("@/pages/dashboard/metal-price-history")));
 
+// Phase 4 — Pricing Configurator & Hot-Swap Policies
+export const PricingConfiguratorPage = Loadable(lazy(() => import("@/pages/dashboard/pricing/configurator")));
+export const HotSwapPoliciesPage = Loadable(lazy(() => import("@/pages/dashboard/pricing/hot-swap")));
+
 // Analytics Pages
 export const DashboardKPIsPage = Loadable(lazy(() => import("@/pages/dashboard/dashboard-kpis")));
 export const AnalyticsInventoryPage = Loadable(lazy(() => import("@/pages/dashboard/analytics-inventory")));
@@ -89,3 +93,36 @@ export const AnalyticsFinancialPage = Loadable(lazy(() => import("@/pages/dashbo
 
 // Reports
 export const GstReportPage = Loadable(lazy(() => import("@/pages/dashboard/gst-report")));
+
+// Phase 1 — RBAC, employees, security settings
+export const ForbiddenPage = Loadable(lazy(() => import('@/pages/dashboard/forbidden')));
+export const RolesPage = Loadable(lazy(() => import('@/pages/dashboard/roles/roles')));
+export const EmployeesPage = Loadable(lazy(() => import('@/pages/dashboard/employees/employees')));
+export const SecuritySettingsPage = Loadable(lazy(() => import('@/pages/dashboard/settings/security')));
+export const AccessSettingsPage = Loadable(lazy(() => import('@/pages/dashboard/settings/access')));
+// Hardware (Phase 3)
+export const HardwarePage = Loadable(lazy(() => import("@/pages/dashboard/hardware/hardware")));
+// Phase 8 — customer KYC vault and retention controls
+export const CustomerKycPage = Loadable(lazy(() => import("@/pages/dashboard/customers/kyc")));
+export const KycRetentionPage = Loadable(lazy(() => import("@/pages/dashboard/settings/kyc-retention")));
+// Warehouse (Phase 2)
+export const WarehouseOverviewPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/overview")));
+export const WarehouseTreePage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/tree")));
+export const WarehouseBoxesPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/boxes")));
+export const WarehouseBoxDetailPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/box-detail")));
+export const WarehouseMovementsPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/movements")));
+export const GatePassesPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/gate-passes")));
+export const GatePassDetailPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/gate-pass-detail")));
+export const TransfersPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/transfers")));
+export const GatePassSlaPage = Loadable(lazy(() => import("@/pages/dashboard/settings/gate-pass-sla")));
+// Phase 6 — daily audits, lot pouches and audit policy
+export const AuditsPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/audits")));
+export const AuditDetailPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/audit-detail")));
+export const PouchesPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/pouches")));
+export const PouchDetailPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/pouch-detail")));
+export const AuditSettingsPage = Loadable(lazy(() => import("@/pages/dashboard/settings/audit")));
+
+// Phase 7 — GST invoices and settings
+export const InvoicesPage = Loadable(lazy(() => import("@/pages/dashboard/invoices/invoices")));
+export const InvoiceDetailPage = Loadable(lazy(() => import("@/pages/dashboard/invoices/invoice-detail")));
+export const GstSettingsPage = Loadable(lazy(() => import("@/pages/dashboard/settings/gst")));

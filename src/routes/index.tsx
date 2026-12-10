@@ -1,5 +1,6 @@
-import GuestGuard from "@/auth-guard/guest-guard";
+import type { ReactNode } from "react";
 import { Navigate, useRoutes } from "react-router-dom";
+import RequirePermission from "@/auth-guard/require-permission";
 import {
   AddBannerForm,
   AddBlogForm,
@@ -54,12 +55,39 @@ import {
   CategoryHierarchyPage,
   ProductPricingPage,
   MetalPriceHistoryPage,
+  PricingConfiguratorPage,
+  HotSwapPoliciesPage,
   DashboardKPIsPage,
   AnalyticsInventoryPage,
   AnalyticsCustomersPage,
   AnalyticsOrdersPage,
   AnalyticsFinancialPage,
   GstReportPage,
+  ForbiddenPage,
+  RolesPage,
+  EmployeesPage,
+  SecuritySettingsPage,
+  AccessSettingsPage,
+  WarehouseOverviewPage,
+  WarehouseTreePage,
+  WarehouseBoxesPage,
+  WarehouseBoxDetailPage,
+  WarehouseMovementsPage,
+  GatePassesPage,
+  GatePassDetailPage,
+  TransfersPage,
+  GatePassSlaPage,
+  HardwarePage,
+  CustomerKycPage,
+  KycRetentionPage,
+  AuditsPage,
+  AuditDetailPage,
+  PouchesPage,
+  PouchDetailPage,
+  AuditSettingsPage,
+  InvoicesPage,
+  InvoiceDetailPage,
+  GstSettingsPage,
 } from "./elements";
 import ProductRatingList from "@/components/product-rating/product-rating-list";
 import UpdateRatingForm from "@/components/review/update-review-form";
@@ -67,6 +95,16 @@ import AddReviewForm from "@/components/review/add-review-form";
 import UploadVarients from "@/components/products/upload-varients";
 
 // ----------------------------------------------------------------------
+
+function protect(permission: string, element: ReactNode) {
+  return (
+    <RequirePermission permission={permission}>{element}</RequirePermission>
+  );
+}
+
+function protectSuperAdmin(element: ReactNode) {
+  return <RequirePermission superAdminOnly>{element}</RequirePermission>;
+}
 
 export default function Router() {
   return useRoutes([
@@ -87,11 +125,7 @@ export default function Router() {
       children: [
         {
           path: "login",
-          element: (
-            <GuestGuard>
-              <LoginPage />
-            </GuestGuard>
-          ),
+          element: <LoginPage />,
         },
       ],
     },
@@ -103,285 +137,325 @@ export default function Router() {
         {
           path: "",
           index: true,
-          element: (
-            <GuestGuard>
-              <DashboardAppPage />
-            </GuestGuard>
-          ),
+          element: protect("dashboard.view", <DashboardAppPage />),
         },
+
+        // Phase 1 — RBAC, employees, security settings
+        { path: "roles", element: protectSuperAdmin(<RolesPage />) },
+        {
+          path: "employees",
+          element: protectSuperAdmin(<EmployeesPage />),
+        },
+        {
+          path: "settings/security",
+          element: protect("settings.view", <SecuritySettingsPage />),
+        },
+        {
+          path: "settings/access",
+          element: protect("settings.view", <AccessSettingsPage />),
+        },
+        {
+          path: "settings/kyc-retention",
+          element: protect("settings.edit_security", <KycRetentionPage />),
+        },
+        {
+          path: "customers/:id/kyc",
+          element: protect("customers.kyc_view", <CustomerKycPage />),
+        },
+        { path: "forbidden", element: <ForbiddenPage /> },
+        // Phase 7 — GST invoices and provider configuration
+        { path: "invoices", element: protect("invoices.view", <InvoicesPage />) },
+        { path: "invoices/:id", element: protect("invoices.view", <InvoiceDetailPage />) },
+        { path: "settings/gst", element: protect("invoices.configure", <GstSettingsPage />) },
+
         // Analytics Routes
         {
           path: "analytics/kpis",
-          element: <DashboardKPIsPage />,
+          element: protect("dashboard.view", <DashboardKPIsPage />),
         },
         {
           path: "analytics/orders",
-          element: <AnalyticsOrdersPage />,
+          element: protect("dashboard.view", <AnalyticsOrdersPage />),
         },
         {
           path: "analytics/customers",
-          element: <AnalyticsCustomersPage />,
+          element: protect("dashboard.view", <AnalyticsCustomersPage />),
         },
         {
           path: "analytics/inventory",
-          element: <AnalyticsInventoryPage />,
+          element: protect("inventory.view", <AnalyticsInventoryPage />),
         },
         {
           path: "analytics/financial",
-          element: <AnalyticsFinancialPage />,
+          element: protect("dashboard.view_financial", <AnalyticsFinancialPage />),
         },
         {
           path: "reports/gst",
-          element: <GstReportPage />,
+          element: protect("reports.gst", <GstReportPage />),
         },
+        // Hardware (Phase 3)
+        {
+          path: "hardware",
+          element: protect("hardware.view", <HardwarePage />),
+        },
+        // Warehouse routes (Phase 2)
+        {
+          path: "warehouse",
+          element: protect("inventory.view", <WarehouseOverviewPage />),
+        },
+        {
+          path: "warehouse/tree",
+          element: protect("inventory.view", <WarehouseTreePage />),
+        },
+        {
+          path: "warehouse/boxes",
+          element: protect("inventory.view", <WarehouseBoxesPage />),
+        },
+        {
+          path: "warehouse/boxes/:id",
+          element: protect("inventory.view", <WarehouseBoxDetailPage />),
+        },
+        {
+          path: "warehouse/movements",
+          element: protect("inventory.view", <WarehouseMovementsPage />),
+        },
+        { path: "warehouse/transfers", element: protect("inventory.view", <TransfersPage />) },
+        { path: "warehouse/gate-passes", element: protect("gatepass.view", <GatePassesPage />) },
+        { path: "warehouse/gate-passes/:id", element: protect("gatepass.view", <GatePassDetailPage />) },
+        { path: "warehouse/audits", element: protect("inventory.audit_run", <AuditsPage />) },
+        { path: "warehouse/audits/:id", element: protect("inventory.audit_run", <AuditDetailPage />) },
+        { path: "warehouse/pouches", element: protect("inventory.view", <PouchesPage />) },
+        { path: "warehouse/pouches/:id", element: protect("inventory.view", <PouchDetailPage />) },
+        { path: "settings/audit", element: protect("inventory.audit_configure", <AuditSettingsPage />) },
+        { path: "settings/gate-pass-sla", element: protect("gatepass.configure_sla", <GatePassSlaPage />) },
         {
           path: "coupons/list",
-          element: <CouponsList />,
+          element: protect("catalog.edit", <CouponsList />),
         },
-
         {
           path: "coupons/add",
-          element: <AddCouponForm />,
+          element: protect("catalog.edit", <AddCouponForm />),
         },
         {
           path: "coupons/edit/:id",
-          element: <EditCouponForm />,
+          element: protect("catalog.edit", <EditCouponForm />),
         },
         {
           path: "orders/list",
-          element: <OrdersList />,
+          element: protect("orders.view", <OrdersList />),
         },
         {
           path: "brands/list",
-          element: <BrandsList />,
+          element: protect("catalog.edit", <BrandsList />),
         },
         {
           path: "brands/add",
-          element: <AddBrandForm />,
+          element: protect("catalog.edit", <AddBrandForm />),
         },
         {
           path: "brands/edit/:id",
-          element: <UpdateBrandForm />,
+          element: protect("catalog.edit", <UpdateBrandForm />),
         },
         {
           path: "banners/list",
-          element: <BannersList />,
+          element: protect("catalog.edit", <BannersList />),
         },
         {
           path: "banners/add",
-          element: <AddBannerForm />,
+          element: protect("catalog.edit", <AddBannerForm />),
         },
         {
           path: "banners/update/:id",
-          element: <UpdateBannerForm />,
+          element: protect("catalog.edit", <UpdateBannerForm />),
         },
         {
           path: "orders/:id",
-          element: <OrderView />,
+          element: protect("orders.view", <OrderView />),
         },
         {
           path: "products/add",
-          element: (
-            <GuestGuard>
-              <AddProductPage />
-            </GuestGuard>
-          ),
+          element: protect("products.edit", <AddProductPage />),
         },
         {
           path: "products/view/:id",
-          element: <ProductVariantList />,
+          element: protect("products.view", <ProductVariantList />),
         },
         {
           path: "products/varients",
-          element: <UploadVarients />,
+          element: protect("products.edit", <UploadVarients />),
         },
-        // Dynamic pricing removed (not applicable for skin care store)
         {
           path: "products/rating/:productId",
-          element: <ProductRatingList />,
+          element: protect("products.view", <ProductRatingList />),
         },
         {
-          path:"product_ratings/:id",
-          element:<UpdateRatingForm/>
+          path: "product_ratings/:id",
+          element: protect("products.edit", <UpdateRatingForm />),
         },
         {
-          path:"product/add_rating/:id",
-          element:<AddReviewForm/>
+          path: "product/add_rating/:id",
+          element: protect("products.edit", <AddReviewForm />),
         },
         {
           path: "product-variant/:productVariantId/edit",
-          element: <UpdateProductVariant />,
+          element: protect("products.edit", <UpdateProductVariant />),
         },
         {
           path: "product/images/:productId/:colorId",
-          element: <UpdateProductImage />,
+          element: protect("products.edit", <UpdateProductImage />),
         },
         {
           path: "product-variant/:id/add",
-          element: <AddProductVariant />,
+          element: protect("products.edit", <AddProductVariant />),
         },
-
         {
           path: "products/list",
-          element: (
-            <GuestGuard>
-              <ProductListPage />
-            </GuestGuard>
-          ),
+          element: protect("products.view", <ProductListPage />),
         },
         {
           path: "products/edit/:id",
-          element: <UpdateProductForm />,
+          element: protect("products.edit", <UpdateProductForm />),
         },
         {
           path: "products/:id/pricing",
-          element: <ProductPricingPage />,
+          element: protect("pricing.view", <ProductPricingPage />),
         },
         {
           path: "settings/web",
-          element: <WebSettingsForm />,
+          element: protect("settings.edit", <WebSettingsForm />),
         },
         {
           path: "notifications",
-          element: <NoticationPage />,
+          element: protect("dashboard.view", <NoticationPage />),
         },
         {
           path: "categories/list",
-          element: (
-            <GuestGuard>
-              <CategoryList />
-            </GuestGuard>
-          ),
+          element: protect("catalog.view", <CategoryList />),
         },
         {
           path: "categories/hierarchy",
-          element: (
-            <GuestGuard>
-              <CategoryHierarchyPage />
-            </GuestGuard>
-          ),
+          element: protect("catalog.view", <CategoryHierarchyPage />),
         },
         {
           path: "categories/add",
-          element: <AddCategory />,
+          element: protect("catalog.edit", <AddCategory />),
         },
         {
           path: "categories/view/:id",
-          element: <CategoryPage />,
+          element: protect("catalog.view", <CategoryPage />),
         },
         {
           path: "categories/edit/:id",
-          element: <EditCategoryForm />,
+          element: protect("catalog.edit", <EditCategoryForm />),
         },
         {
           path: "products/upload",
-          element: (
-            <GuestGuard>
-              <UploadProducts />
-            </GuestGuard>
-          ),
+          element: protect("products.bulk_upload", <UploadProducts />),
         },
         {
           path: "products/ratings",
-          element: <ProductRatingPage />,
+          element: protect("products.view", <ProductRatingPage />),
         },
         {
           path: "users/list",
-          element: (
-            <GuestGuard>
-              <UsersList />
-            </GuestGuard>
-          ),
+          element: protect("customers.view", <UsersList />),
         },
         {
           path: "users/cart/:id",
-          element: <CartView />,
+          element: protect("customers.view", <CartView />),
         },
         {
           path: "users/:id",
-          element: <UserProfile />,
+          element: protect("customers.view", <UserProfile />),
         },
         {
           path: "blogs/list",
-          element: <BlogsList />,
+          element: protect("catalog.edit", <BlogsList />),
         },
         {
           path: "blogs/add",
-          element: <AddBlogForm />,
+          element: protect("catalog.edit", <AddBlogForm />),
         },
         {
           path: "blogs/:id",
-          element: <UpdateBlogForm />,
+          element: protect("catalog.edit", <UpdateBlogForm />),
         },
         {
           path: "loyalty/users",
-          element: <LoyaltyUsersList />,
+          element: protect("customers.view", <LoyaltyUsersList />),
         },
         {
           path: "loyalty/settings",
-          element: <LoyaltyProgramSettings />,
+          element: protect("customers.edit", <LoyaltyProgramSettings />),
         },
         {
           path: "colors/list",
-          element: <ColorList />,
+          element: protect("catalog.view", <ColorList />),
         },
         {
           path: "colors/add",
-          element: <AddColorForm />,
+          element: protect("catalog.edit", <AddColorForm />),
         },
         {
           path: "colors/:id/edit",
-          element: <EditColorForm />,
+          element: protect("catalog.edit", <EditColorForm />),
         },
         // Multi-Metal Pricing & Catalog Routes
         {
           path: "pricing/dashboard",
-          element: <MetalPriceDashboard />,
+          element: protect("pricing.view", <MetalPriceDashboard />),
         },
         {
           path: "pricing/metals",
-          element: <MetalGroupPricingDashboard />,
+          element: protect("pricing.view", <MetalGroupPricingDashboard />),
         },
-
-    {
-      path: "pricing/metal-price-history",
-      element: <MetalPriceHistoryPage />,
-    },
+        {
+          path: "pricing/metal-price-history",
+          element: protect("pricing.view", <MetalPriceHistoryPage />),
+        },
         {
           path: "catalog/categories",
-          element: <CategoryManagementPage />,
+          element: protect("catalog.view", <CategoryManagementPage />),
         },
         {
           path: "catalog/hierarchy",
-          element: <CategoryHierarchyPage />,
+          element: protect("catalog.view", <CategoryHierarchyPage />),
         },
         {
           path: "catalog/categories/add",
-          element: <AddCategoryPage />,
+          element: protect("catalog.edit", <AddCategoryPage />),
         },
         {
           path: "catalog/categories/:categoryId",
-          element: <SubcategoryListPage />,
+          element: protect("catalog.view", <SubcategoryListPage />),
         },
         {
           path: "catalog/categories/:categoryId/add",
-          element: <AddSubcategoryPage />,
+          element: protect("catalog.edit", <AddSubcategoryPage />),
         },
         {
           path: "catalog/categories/:categoryId/:subId",
-          element: <SubcategoryListPage />,
+          element: protect("catalog.view", <SubcategoryListPage />),
         },
         {
           path: "catalog/categories/:categoryId/:subId/add",
-          element: <AddSubcategoryPage />,
+          element: protect("catalog.edit", <AddSubcategoryPage />),
         },
         {
           path: "catalog/subcategories",
-          element: <SubcategoriesPage />,
+          element: protect("catalog.view", <SubcategoriesPage />),
         },
         {
           path: "catalog/price-components",
-          element: <PriceComponentsPage />,
+          element: protect("pricing.view", <PriceComponentsPage />),
+        },
+        {
+          path: "pricing/configurator",
+          element: protect("pricing.view", <PricingConfiguratorPage />),
+        },
+        {
+          path: "pricing/hot-swap",
+          element: protect("pricing.view", <HotSwapPoliciesPage />),
         },
       ],
     },

@@ -26,7 +26,7 @@ const UploadProducts = () => {
   const handleUpload = () => {
     if (!importAllData) return;
     const products = importAllData.importData;
-    const product = createProductWithVariants(products);
+    const product: any = createProductWithVariants(products);
     product.category = selectedCategory;
     product.brand = selectedBrand;
     if (!product.category) return toast.error("Please select category");
