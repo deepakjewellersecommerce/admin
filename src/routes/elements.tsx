@@ -121,3 +121,8 @@ export const AuditDetailPage = Loadable(lazy(() => import("@/pages/dashboard/war
 export const PouchesPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/pouches")));
 export const PouchDetailPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/pouch-detail")));
 export const AuditSettingsPage = Loadable(lazy(() => import("@/pages/dashboard/settings/audit")));
+
+// Phase 7 — GST invoices and settings
+export const InvoicesPage = Loadable(lazy(() => import("@/pages/dashboard/invoices/invoices")));
+export const InvoiceDetailPage = Loadable(lazy(() => import("@/pages/dashboard/invoices/invoice-detail")));
+export const GstSettingsPage = Loadable(lazy(() => import("@/pages/dashboard/settings/gst")));

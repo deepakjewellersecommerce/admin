@@ -82,6 +82,7 @@ export const navGroups: NavGroup[] = [
     icon: Receipt,
     items: [
       { label: "Orders", href: "/orders/list", permission: "orders.view", icon: ShoppingCart },
+      { label: "GST Invoices", href: "/invoices", permission: "invoices.view", icon: Receipt },
       { label: "Customers", href: "/users/list", permission: "customers.view", icon: Users },
       { label: "GST Report", href: "/reports/gst", permission: "reports.gst", icon: FileSpreadsheet },
       { label: "Loyalty", href: "/loyalty/users", permission: "customers.view", icon: UsersRound },
@@ -95,6 +96,7 @@ export const navGroups: NavGroup[] = [
       { label: "Roles & Permissions", href: "/roles", permission: "roles.view", icon: ShieldCheck },
       { label: "Hardware Diagnostics", href: "/hardware", permission: "hardware.view", icon: Cpu },
       { label: "Security Settings", href: "/settings/security", permission: "settings.view", icon: ShieldCheck },
+      { label: "GST Settings", href: "/settings/gst", permission: "invoices.configure", icon: Receipt },
       { label: "Access Settings", href: "/settings/access", permission: "settings.view", icon: Layers },
       { label: "Web Settings", href: "/settings/web", permission: "settings.edit", icon: Settings2 },
       { label: "KYC Retention", href: "/settings/kyc-retention", permission: "settings.view", icon: FileKey2 },

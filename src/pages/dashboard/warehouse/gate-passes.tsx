@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useGatePassMutation, useGatePassPolicies, useGatePasses, useOverdueGatePasses } from "@/lib/react-query/gatepass-query";
 import { GATE_PASS_FLOWS, type GatePass } from "@/lib/axios/gatepass-API";
 
-const label = (s?: string) => (s || "—").replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+const label = (s?: string) => (s || "—").replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c: string) => c.toUpperCase());
 export function GatePassTable({ passes, loading }: { passes: GatePass[]; loading: boolean }) {
   return <Card><CardHeader><CardTitle>Gate passes</CardTitle></CardHeader><CardContent className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b text-left text-muted-foreground"><th className="p-3">Pass</th><th>Flow</th><th>Type</th><th>Party</th><th>Status</th><th>Due</th></tr></thead><tbody>{loading ? <tr><td className="p-4" colSpan={6}>Loading passes…</td></tr> : passes.length ? passes.map((p) => <tr key={p._id} className="border-b"><td className="p-3 font-medium"><Link className="text-primary hover:underline" to={`/dashboard/warehouse/gate-passes/${p._id}`}>{p.passNumber || p._id}</Link></td><td>{label(p.flow)}</td><td>{p.type || "—"}</td><td>{p.toParty?.name || p.toParty?.label || "—"}</td><td><Badge variant={p.status === "OVERDUE" ? "destructive" : "secondary"}>{label(p.status)}</Badge></td><td>{p.dueAt ? new Date(p.dueAt).toLocaleString() : "—"}</td></tr>) : <tr><td className="p-4 text-muted-foreground" colSpan={6}>No gate passes match this view.</td></tr>}</tbody></table></CardContent></Card>;
 }
