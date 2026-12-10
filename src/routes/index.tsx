@@ -71,6 +71,7 @@ import {
   WarehouseBoxesPage,
   WarehouseBoxDetailPage,
   WarehouseMovementsPage,
+  HardwarePage,
 } from "./elements";
 import ProductRatingList from "@/components/product-rating/product-rating-list";
 import UpdateRatingForm from "@/components/review/update-review-form";
@@ -159,6 +160,11 @@ export default function Router() {
         {
           path: "reports/gst",
           element: protect("reports.gst", <GstReportPage />),
+        },
+        // Hardware (Phase 3)
+        {
+          path: "hardware",
+          element: protect("hardware.view", <HardwarePage />),
         },
         // Warehouse routes (Phase 2)
         {

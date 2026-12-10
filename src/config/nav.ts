@@ -2,6 +2,7 @@ import {
   BarChart3,
   Box,
   Coins,
+  Cpu,
   FileSpreadsheet,
   GalleryVertical,
   History,
@@ -85,6 +86,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { label: "Employees", href: "/employees", permission: "employees.view", icon: UserCog },
       { label: "Roles & Permissions", href: "/roles", permission: "roles.view", icon: ShieldCheck },
+      { label: "Hardware Diagnostics", href: "/hardware", permission: "hardware.view", icon: Cpu },
       { label: "Security Settings", href: "/settings/security", permission: "settings.view", icon: ShieldCheck },
       { label: "Access Settings", href: "/settings/access", permission: "settings.view", icon: Layers },
       { label: "Web Settings", href: "/settings/web", permission: "settings.edit", icon: Settings2 },

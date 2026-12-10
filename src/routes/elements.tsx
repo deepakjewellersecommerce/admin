@@ -96,6 +96,8 @@ export const RolesPage = Loadable(lazy(() => import('@/pages/dashboard/roles/rol
 export const EmployeesPage = Loadable(lazy(() => import('@/pages/dashboard/employees/employees')));
 export const SecuritySettingsPage = Loadable(lazy(() => import('@/pages/dashboard/settings/security')));
 export const AccessSettingsPage = Loadable(lazy(() => import('@/pages/dashboard/settings/access')));
+// Hardware (Phase 3)
+export const HardwarePage = Loadable(lazy(() => import("@/pages/dashboard/hardware/hardware")));
 // Warehouse (Phase 2)
 export const WarehouseOverviewPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/overview")));
 export const WarehouseTreePage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/tree")));
