@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useGetUserProfile } from "@/lib/react-query/user-query";
+import { useCan } from "@/hooks/use-can";
 import LoadingScreen from "../common/loading-screen";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Badge } from "../ui/badge";
@@ -136,6 +137,7 @@ function StatCard({
 const UserProfile = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { can } = useCan();
   const [page, setPage] = useState(1);
   const [panResetLoading, setPanResetLoading] = useState(false);
   const [panResetMsg, setPanResetMsg] = useState("");
@@ -262,6 +264,7 @@ const UserProfile = () => {
                 View Cart
               </Button>
             </Link>
+            {id && can("customers.kyc_view") && <Link to={`/dashboard/customers/${id}/kyc`}><Button variant="outline" size="sm"><ShieldCheck size={15} className="mr-1" />KYC vault</Button></Link>}
           </div>
         </CardContent>
       </Card>
