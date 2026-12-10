@@ -80,6 +80,11 @@ import {
   HardwarePage,
   CustomerKycPage,
   KycRetentionPage,
+  AuditsPage,
+  AuditDetailPage,
+  PouchesPage,
+  PouchDetailPage,
+  AuditSettingsPage,
 } from "./elements";
 import ProductRatingList from "@/components/product-rating/product-rating-list";
 import UpdateRatingForm from "@/components/review/update-review-form";
@@ -206,6 +211,11 @@ export default function Router() {
         { path: "warehouse/transfers", element: protect("inventory.view", <TransfersPage />) },
         { path: "warehouse/gate-passes", element: protect("gatepass.view", <GatePassesPage />) },
         { path: "warehouse/gate-passes/:id", element: protect("gatepass.view", <GatePassDetailPage />) },
+        { path: "warehouse/audits", element: protect("inventory.audit_run", <AuditsPage />) },
+        { path: "warehouse/audits/:id", element: protect("inventory.audit_run", <AuditDetailPage />) },
+        { path: "warehouse/pouches", element: protect("inventory.view", <PouchesPage />) },
+        { path: "warehouse/pouches/:id", element: protect("inventory.view", <PouchDetailPage />) },
+        { path: "settings/audit", element: protect("inventory.audit_configure", <AuditSettingsPage />) },
         { path: "settings/gate-pass-sla", element: protect("gatepass.configure_sla", <GatePassSlaPage />) },
         {
           path: "coupons/list",

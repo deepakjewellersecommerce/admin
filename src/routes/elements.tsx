@@ -115,3 +115,9 @@ export const GatePassesPage = Loadable(lazy(() => import("@/pages/dashboard/ware
 export const GatePassDetailPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/gate-pass-detail")));
 export const TransfersPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/transfers")));
 export const GatePassSlaPage = Loadable(lazy(() => import("@/pages/dashboard/settings/gate-pass-sla")));
+// Phase 6 — daily audits, lot pouches and audit policy
+export const AuditsPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/audits")));
+export const AuditDetailPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/audit-detail")));
+export const PouchesPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/pouches")));
+export const PouchDetailPage = Loadable(lazy(() => import("@/pages/dashboard/warehouse/pouch-detail")));
+export const AuditSettingsPage = Loadable(lazy(() => import("@/pages/dashboard/settings/audit")));
