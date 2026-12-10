@@ -80,6 +80,10 @@ export const AddSubcategoryPage = Loadable(lazy(() => import("@/pages/dashboard/
 export const ProductPricingPage = Loadable(lazy(() => import("@/pages/dashboard/product-pricing")));
 export const MetalPriceHistoryPage = Loadable(lazy(() => import("@/pages/dashboard/metal-price-history")));
 
+// Phase 4 — Pricing Configurator & Hot-Swap Policies
+export const PricingConfiguratorPage = Loadable(lazy(() => import("@/pages/dashboard/pricing/configurator")));
+export const HotSwapPoliciesPage = Loadable(lazy(() => import("@/pages/dashboard/pricing/hot-swap")));
+
 // Analytics Pages
 export const DashboardKPIsPage = Loadable(lazy(() => import("@/pages/dashboard/dashboard-kpis")));
 export const AnalyticsInventoryPage = Loadable(lazy(() => import("@/pages/dashboard/analytics-inventory")));
