@@ -108,6 +108,9 @@ export const navGroups: NavGroup[] = [
       { label: "Transfers", href: "/warehouse/transfers", permission: "inventory.view", icon: ArrowLeftRight },
       { label: "Gate Passes", href: "/warehouse/gate-passes", permission: "gatepass.view", icon: ClipboardCheck },
       { label: "Gate-pass SLA", href: "/settings/gate-pass-sla", permission: "gatepass.configure_sla", icon: ShieldCheck },
+      { label: "Daily Audits", href: "/warehouse/audits", permission: "inventory.audit_run", icon: ClipboardCheck },
+      { label: "Lot Pouches", href: "/warehouse/pouches", permission: "inventory.view", icon: Box },
+      { label: "Audit Settings", href: "/settings/audit", permission: "inventory.audit_configure", icon: Settings2 },
     ],
   },
 ];
