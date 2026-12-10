@@ -102,6 +102,10 @@ function protect(permission: string, element: ReactNode) {
   );
 }
 
+function protectSuperAdmin(element: ReactNode) {
+  return <RequirePermission superAdminOnly>{element}</RequirePermission>;
+}
+
 export default function Router() {
   return useRoutes([
     {
@@ -137,10 +141,10 @@ export default function Router() {
         },
 
         // Phase 1 — RBAC, employees, security settings
-        { path: "roles", element: protect("roles.view", <RolesPage />) },
+        { path: "roles", element: protectSuperAdmin(<RolesPage />) },
         {
           path: "employees",
-          element: protect("employees.view", <EmployeesPage />),
+          element: protectSuperAdmin(<EmployeesPage />),
         },
         {
           path: "settings/security",
@@ -152,7 +156,7 @@ export default function Router() {
         },
         {
           path: "settings/kyc-retention",
-          element: protect("settings.view", <KycRetentionPage />),
+          element: protect("settings.edit_security", <KycRetentionPage />),
         },
         {
           path: "customers/:id/kyc",
@@ -197,23 +201,23 @@ export default function Router() {
         // Warehouse routes (Phase 2)
         {
           path: "warehouse",
-          element: <WarehouseOverviewPage />,
+          element: protect("inventory.view", <WarehouseOverviewPage />),
         },
         {
           path: "warehouse/tree",
-          element: <WarehouseTreePage />,
+          element: protect("inventory.view", <WarehouseTreePage />),
         },
         {
           path: "warehouse/boxes",
-          element: <WarehouseBoxesPage />,
+          element: protect("inventory.view", <WarehouseBoxesPage />),
         },
         {
           path: "warehouse/boxes/:id",
-          element: <WarehouseBoxDetailPage />,
+          element: protect("inventory.view", <WarehouseBoxDetailPage />),
         },
         {
           path: "warehouse/movements",
-          element: <WarehouseMovementsPage />,
+          element: protect("inventory.view", <WarehouseMovementsPage />),
         },
         { path: "warehouse/transfers", element: protect("inventory.view", <TransfersPage />) },
         { path: "warehouse/gate-passes", element: protect("gatepass.view", <GatePassesPage />) },
