@@ -55,6 +55,8 @@ import {
   CategoryHierarchyPage,
   ProductPricingPage,
   MetalPriceHistoryPage,
+  PricingConfiguratorPage,
+  HotSwapPoliciesPage,
   DashboardKPIsPage,
   AnalyticsInventoryPage,
   AnalyticsCustomersPage,
@@ -401,6 +403,14 @@ export default function Router() {
         {
           path: "catalog/price-components",
           element: protect("pricing.view", <PriceComponentsPage />),
+        },
+        {
+          path: "pricing/configurator",
+          element: protect("pricing.view", <PricingConfiguratorPage />),
+        },
+        {
+          path: "pricing/hot-swap",
+          element: protect("pricing.view", <HotSwapPoliciesPage />),
         },
       ],
     },
