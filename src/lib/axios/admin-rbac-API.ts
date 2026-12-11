@@ -341,64 +341,64 @@ export const adminRbacAPI = {
       headers: { Authorization: undefined },
     }),
   verifyLoginTotp: (payload: { mfaToken: string; code: string }) =>
-    instance.post("/admin/auth/totp/verify", payload, {
+    instance.post("/api/admin/auth/totp/verify", payload, {
       headers: { Authorization: undefined },
     }),
   getMe: () => instance.get("/admin/me"),
   changePassword: (payload: { currentPassword: string; newPassword: string }) =>
-    instance.post("/admin/me/change-password", payload),
-  logoutAll: () => instance.post("/admin/me/logout-all"),
+    instance.post("/api/admin/me/change-password", payload),
+  logoutAll: () => instance.post("/api/admin/me/logout-all"),
 
   // Self-service TOTP ------------------------------------------------------
-  setupTotp: () => instance.post("/admin/me/totp/setup"),
+  setupTotp: () => instance.post("/api/admin/me/totp/setup"),
   verifyTotpSetup: (payload: { code: string }) =>
-    instance.post("/admin/me/totp/verify", payload),
+    instance.post("/api/admin/me/totp/verify", payload),
   disableTotp: (payload: { code: string }) =>
-    instance.post("/admin/me/totp/disable", payload),
+    instance.post("/api/admin/me/totp/disable", payload),
 
   // Roles ------------------------------------------------------------------
-  getPermissionCatalog: () => instance.get("/admin/permissions/catalog"),
-  getRoles: () => instance.get("/admin/roles"),
-  getRole: (id: string) => instance.get(`/admin/roles/${id}`),
-  createRole: (payload: Partial<Role>) => instance.post("/admin/roles", payload),
+  getPermissionCatalog: () => instance.get("/api/admin/permissions/catalog"),
+  getRoles: () => instance.get("/api/admin/roles"),
+  getRole: (id: string) => instance.get(`/api/admin/roles/${id}`),
+  createRole: (payload: Partial<Role>) => instance.post("/api/admin/roles", payload),
   updateRole: (id: string, payload: Partial<Role>) =>
-    instance.patch(`/admin/roles/${id}`, payload),
-  deleteRole: (id: string) => instance.delete(`/admin/roles/${id}`),
+    instance.patch(`/api/admin/roles/${id}`, payload),
+  deleteRole: (id: string) => instance.delete(`/api/admin/roles/${id}`),
 
   // Employees --------------------------------------------------------------
   getEmployees: (params?: Record<string, unknown>) =>
-    instance.get("/admin/employees", { params }),
-  getEmployee: (id: string) => instance.get(`/admin/employees/${id}`),
+    instance.get("/api/admin/employees", { params }),
+  getEmployee: (id: string) => instance.get(`/api/admin/employees/${id}`),
   createEmployee: (payload: EmployeeInput) =>
-    instance.post("/admin/employees", payload),
+    instance.post("/api/admin/employees", payload),
   updateEmployee: (id: string, payload: Partial<EmployeeInput>) =>
-    instance.patch(`/admin/employees/${id}`, payload),
+    instance.patch(`/api/admin/employees/${id}`, payload),
   resetEmployeePassword: (id: string) =>
-    instance.post(`/admin/employees/${id}/reset-password`),
+    instance.post(`/api/admin/employees/${id}/reset-password`),
   resetEmployeeTotp: (id: string) =>
-    instance.post(`/admin/employees/${id}/reset-totp`),
+    instance.post(`/api/admin/employees/${id}/reset-totp`),
   disableEmployee: (id: string) =>
-    instance.post(`/admin/employees/${id}/disable`),
-  enableEmployee: (id: string) => instance.post(`/admin/employees/${id}/enable`),
+    instance.post(`/api/admin/employees/${id}/disable`),
+  enableEmployee: (id: string) => instance.post(`/api/admin/employees/${id}/enable`),
 
   // Settings ---------------------------------------------------------------
-  getSecuritySettings: () => instance.get("/admin/settings/security"),
+  getSecuritySettings: () => instance.get("/api/admin/settings/security"),
   updateSecuritySettings: (payload: Partial<SecuritySettings>) =>
-    instance.patch("/admin/settings/security", payload),
-  getAccessSettings: () => instance.get("/admin/settings/access"),
+    instance.patch("/api/admin/settings/security", payload),
+  getAccessSettings: () => instance.get("/api/admin/settings/access"),
   updateAccessSettings: (payload: unknown) =>
-    instance.patch("/admin/settings/access", payload),
+    instance.patch("/api/admin/settings/access", payload),
 
   // Location/zone options used by the employee and role editors ------------
   getLocations: async (params?: Record<string, unknown>) => {
     try {
-      const response = await instance.get("/admin/inventory/nodes", {
+      const response = await instance.get("/api/admin/inventory/nodes", {
         params: { limit: 500, ...params },
       });
       return normalizeLocations(response);
     } catch {
       try {
-        const response = await instance.get("/admin/settings/access");
+        const response = await instance.get("/api/admin/settings/access");
         return normalizeAccessSettings(response).locations;
       } catch {
         return [];
@@ -407,13 +407,13 @@ export const adminRbacAPI = {
   },
   getZones: async () => {
     try {
-      const response = await instance.get("/admin/inventory/nodes", {
+      const response = await instance.get("/api/admin/inventory/nodes", {
         params: { type: "ZONE", limit: 500 },
       });
       return normalizeLocations(response) as unknown as ZoneOption[];
     } catch {
       try {
-        const response = await instance.get("/admin/settings/access");
+        const response = await instance.get("/api/admin/settings/access");
         return normalizeAccessSettings(response).zones;
       } catch {
         return [];
