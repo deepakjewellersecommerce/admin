@@ -5,7 +5,7 @@ import {
   useRepeatPurchaseRate,
   useTopUsers,
 } from "@/lib/react-query/dashboard-analytics-query";
-import { formatCurrency, MetricSkeleton } from "@/lib/analytics-utils";
+import { formatCurrency, MetricSkeleton, InfoTip } from "@/lib/analytics-utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -66,13 +66,13 @@ const AnalyticsCustomers = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Card>
-            <CardHeader className="pb-2"><CardDescription>Repeat Purchase Rate</CardDescription></CardHeader>
+            <CardHeader className="pb-2"><CardDescription>Repeat Purchase Rate<InfoTip text="Customers with more than one order within the selected date range" /></CardDescription></CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{repeatData?.rate ?? 0}%</div>
             </CardContent>
           </Card>
           <Card>
-            <CardHeader className="pb-2"><CardDescription>Repeat Customers</CardDescription></CardHeader>
+            <CardHeader className="pb-2"><CardDescription>Repeat Customers<InfoTip text="Customers with more than one order within the selected date range" /></CardDescription></CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{repeatData?.repeatCustomers ?? 0}</div>
             </CardContent>
@@ -111,6 +111,7 @@ const AnalyticsCustomers = () => {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">Customer Cohort Analysis</CardTitle>
+          <CardDescription>All-time completed orders, grouped by the month of each customer's first purchase; not affected by the date range</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoadingCohort ? (

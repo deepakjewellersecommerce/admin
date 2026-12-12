@@ -67,7 +67,7 @@ const AnalyticsInventory = () => {
             <CardContent><div className="text-2xl font-bold">{formatCurrency(valuation)}</div></CardContent>
           </Card>
           <Card>
-            <CardHeader className="pb-2"><CardDescription>Total Stock Units<InfoTip text="Total available inventory units across all products" /></CardDescription></CardHeader>
+            <CardHeader className="pb-2"><CardDescription>Total Stock Units<InfoTip text="Units from the warehouse ledger when available; otherwise legacy product stock (availableStock)" /></CardDescription></CardHeader>
             <CardContent><div className="text-2xl font-bold">{fmtNumber(totalUnits)}</div></CardContent>
           </Card>
           <Card>
@@ -128,7 +128,7 @@ const AnalyticsInventory = () => {
           {isLoadingBalances ? (
             <div className="flex items-center justify-center h-24"><RefreshCw className="h-6 w-6 animate-spin" /></div>
           ) : warehouseBalances.length === 0 ? (
-            <p className="text-center text-muted-foreground py-8">No stock balances available</p>
+            <p className="text-center text-muted-foreground py-8">No warehouse stock balances yet. Stock appears here once pieces are placed in boxes; legacy product stock is not migrated into the warehouse ledger automatically.</p>
           ) : (
             <Table>
               <TableHeader>

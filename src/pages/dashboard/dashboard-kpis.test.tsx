@@ -12,6 +12,9 @@ vi.mock("@/lib/react-query/dashboard-analytics-query", () => ({
   useDiscountEfficiency: () => ({ data: {}, isLoading: false }),
   useInventoryHealth: () => ({ data: {}, isLoading: false }),
   useOrderFunnel: () => ({ data: [], isLoading: false }),
+  usePendingOrdersDetails: () => ({ data: [], isLoading: false }),
+  useStockOutOrdersDetails: () => ({ data: [], isLoading: false }),
+  usePricingErrorsDetails: () => ({ data: [], isLoading: false }),
 }));
 
 // Mock Recharts to avoid issues in JSDOM
@@ -38,8 +41,8 @@ describe("DashboardKPIs", () => {
       </QueryClientProvider>
     );
 
-    expect(screen.getByText("Dashboard")).toBeInTheDocument();
+    expect(screen.getByText("KPIs & Alerts")).toBeInTheDocument();
     expect(screen.getByText("Today's Revenue")).toBeInTheDocument();
-    expect(screen.getByText("Revenue by Metal Type")).toBeInTheDocument();
+    expect(screen.getByText("Orders Pending")).toBeInTheDocument();
   });
 });

@@ -27,6 +27,7 @@ const WebSettingsForm = () => {
 
   const form = useForm({
     resolver: zodResolver(formSchema),
+    defaultValues: { purchaseThreshold: "", shippingCharges: "" },
   });
 
   const onSubmit = (values: any) => {

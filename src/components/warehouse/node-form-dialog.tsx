@@ -94,7 +94,7 @@ const emptyState = (parent?: InventoryNode | null, defaultType?: InventoryNodeTy
   subCategoryIds: [],
   maxSlots: "50",
   maxWeightGrams: "10000",
-  slottingPolicy: "CATEGORY_PURE",
+  slottingPolicy: "MANUAL",
   aisle: "",
   rack: "",
   shelf: "",
@@ -119,7 +119,7 @@ const fromNode = (node: InventoryNode): FormState => ({
   subCategoryIds: (node.subCategoryIds ?? []).map((item) => (typeof item === "string" ? item : item._id)),
   maxSlots: String(node.capacity?.maxSlots ?? 50),
   maxWeightGrams: String(node.capacity?.maxWeightGrams ?? 10000),
-  slottingPolicy: node.capacity?.slottingPolicy ?? "CATEGORY_PURE",
+  slottingPolicy: node.capacity?.slottingPolicy ?? "MANUAL",
   aisle: node.position?.aisle ?? "",
   rack: node.position?.rack ?? "",
   shelf: node.position?.shelf ?? "",
@@ -138,6 +138,11 @@ export function NodeFormDialog({ open, onOpenChange, node, parent, defaultType }
   const [bands, setBands] = useState<WeightBand[]>(DEFAULT_BANDS);
   const createNode = useCreateInventoryNode();
   const updateNode = useUpdateInventoryNode();
+  const missingFields = [
+    !form.name.trim() && "a name",
+    form.type === "BOX" && !form.boxNumber && "a box number",
+  ].filter(Boolean);
+  const missingRequired = missingFields.join(" and ");
 
   const { data: treeData } = useGetInventoryNodeTree({ includeInactive: false });
   const nodes = useMemo(() => flattenNodes(asNodeList(treeData)), [treeData]);
@@ -452,9 +457,10 @@ export function NodeFormDialog({ open, onOpenChange, node, parent, defaultType }
               value={form.slottingPolicy}
               onChange={(event) => update("slottingPolicy", event.target.value)}
             >
-              <option value="CATEGORY_PURE">CATEGORY_PURE</option>
-              <option value="WEIGHT_BAND">WEIGHT_BAND</option>
-              <option value="ANY">ANY</option>
+              <option value="MANUAL">Manual</option>
+              <option value="WEIGHT_ASC">Weight ascending</option>
+              <option value="WEIGHT_BAND">Weight band</option>
+              <option value="CATEGORY">Category</option>
             </select>
           </div>
 
@@ -572,12 +578,18 @@ export function NodeFormDialog({ open, onOpenChange, node, parent, defaultType }
         </div>
 
         <DialogFooter>
+          {missingRequired ? (
+            <p id="node-save-hint" className="self-center text-xs text-muted-foreground sm:mr-auto">
+              Enter {missingRequired} to continue
+            </p>
+          ) : null}
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
           <Button
             onClick={submit}
-            disabled={createNode.isPending || updateNode.isPending || !form.name.trim() || (form.type === "BOX" && !form.boxNumber)}
+            disabled={createNode.isPending || updateNode.isPending || Boolean(missingRequired)}
+            aria-describedby={missingRequired ? "node-save-hint" : undefined}
           >
             {isEdit ? "Save changes" : form.type === "BOX" ? "Create box" : "Create node"}
           </Button>

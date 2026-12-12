@@ -413,7 +413,7 @@ const AnalyticsFinancial = () => {
             </Card>
             <Card>
               {/* Fix 2: tooltip updated to match corrected formula (grandTotal − tax) */}
-              <CardHeader className="pb-2"><CardDescription>Net After Tax<InfoTip text="Revenue after subtracting tax: grand total minus tax collected" /></CardDescription></CardHeader>
+              <CardHeader className="pb-2"><CardDescription>Net After Tax<InfoTip text="Grand total minus tax collected (equals subtotal − discounts + shipping). Differs from Gross Revenue (subtotals) minus tax." /></CardDescription></CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold text-green-600">{formatCurrency(taxData?.netRevenueAfterTax || 0)}</div>
                 <ChangeIndicator value={taxData?.previousPeriod?.netRevenueAfterTax} />

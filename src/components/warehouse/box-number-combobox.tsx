@@ -67,7 +67,7 @@ export function BoxNumberCombobox({ value, onChange, disabled, id }: BoxNumberCo
         capacity: {
           maxSlots: 50,
           maxWeightGrams: 10000,
-          slottingPolicy: "CATEGORY_PURE",
+          slottingPolicy: "MANUAL",
         },
       },
       {

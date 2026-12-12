@@ -180,7 +180,7 @@ export function TestHistoryTable() {
           </div>
         ) : runs.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            No diagnostic runs match these filters.
+            {device ? "No diagnostic runs match these filters." : "Select a device to view its test runs."}
           </p>
         ) : (
           <Table>

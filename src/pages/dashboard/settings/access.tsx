@@ -118,7 +118,7 @@ export default function AccessSettingsPage() {
               </div>
             ) : locations.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">
-                No locations returned by the API.
+                No zone nodes exist yet. Create them under Warehouse &gt; Warehouse Tree.
               </p>
             ) : (
               <div className="space-y-2">
@@ -160,7 +160,7 @@ export default function AccessSettingsPage() {
           <CardContent>
             {zones.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">
-                No zones returned by the API.
+                No zone nodes exist yet. Create them under Warehouse &gt; Warehouse Tree.
               </p>
             ) : (
               <Table>

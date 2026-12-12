@@ -39,6 +39,9 @@ interface ReadingPoint {
   value: number;
 }
 
+// Backend has no tare/zero routes; keep the buttons disabled until they are built.
+const TARE_ZERO_AVAILABLE = false;
+
 export function LiveScalePanel() {
   const scalesQuery = useHardwareDevices(
     { type: "SCALE", includeInactive: false },
@@ -193,7 +196,8 @@ export function LiveScalePanel() {
                       variant="outline"
                       size="sm"
                       onClick={() => tareDevice.mutate(device._id)}
-                      disabled={tareDevice.isPending || !online}
+                      disabled={!TARE_ZERO_AVAILABLE || tareDevice.isPending || !online}
+                      title={TARE_ZERO_AVAILABLE ? undefined : "Not available yet"}
                     >
                       <RotateCcw className="mr-2 h-4 w-4" />
                       Tare
@@ -204,7 +208,8 @@ export function LiveScalePanel() {
                       variant="outline"
                       size="sm"
                       onClick={() => zeroDevice.mutate(device._id)}
-                      disabled={zeroDevice.isPending || !online}
+                      disabled={!TARE_ZERO_AVAILABLE || zeroDevice.isPending || !online}
+                      title={TARE_ZERO_AVAILABLE ? undefined : "Not available yet"}
                     >
                       <SlidersHorizontal className="mr-2 h-4 w-4" />
                       Zero

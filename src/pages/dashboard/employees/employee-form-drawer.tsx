@@ -44,6 +44,24 @@ function flattenLocations(nodes: LocationOption[]): LocationOption[] {
   ]);
 }
 
+type FieldErrors = Partial<Record<"name" | "email" | "password", string>>;
+
+/** Collects every field error at once so the user can fix them in one pass. */
+function validateEmployee(input: {
+  name: string;
+  email: string;
+  password: string;
+  isEditing: boolean;
+}): FieldErrors {
+  const errors: FieldErrors = {};
+  if (!input.name.trim()) errors.name = "Name is required.";
+  if (!input.email.trim()) errors.email = "Email is required.";
+  if (!input.isEditing && input.password.trim().length < 8) {
+    errors.password = "Temporary password must be at least 8 characters.";
+  }
+  return errors;
+}
+
 function employeeRoleId(employee: Employee | null): string {
   if (!employee?.role) return "";
   if (typeof employee.role === "string") return employee.role;
@@ -76,7 +94,7 @@ export function EmployeeFormDrawer({
   const [isActive, setIsActive] = useState(true);
   const [forceTotp, setForceTotp] = useState(false);
   const [requirePasswordChange, setRequirePasswordChange] = useState(true);
-  const [validationError, setValidationError] = useState("");
+  const [errors, setErrors] = useState<FieldErrors>({});
 
   const flatLocations = useMemo(
     () => flattenLocations(locations),
@@ -93,7 +111,7 @@ export function EmployeeFormDrawer({
     setIsActive(employee?.isActive !== false);
     setForceTotp(Boolean(employee?.totpEnabled));
     setRequirePasswordChange(true);
-    setValidationError("");
+    setErrors({});
   }, [open, employee]);
 
   const isEditing = Boolean(employee?._id);
@@ -108,12 +126,9 @@ export function EmployeeFormDrawer({
   };
 
   const handleSubmit = () => {
-    setValidationError("");
-    if (!name.trim()) return setValidationError("Name is required.");
-    if (!email.trim()) return setValidationError("Email is required.");
-    if (!isEditing && password.trim().length < 8) {
-      return setValidationError("Temporary password must be at least 8 characters.");
-    }
+    const found = validateEmployee({ name, email, password, isEditing });
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
 
     const payload = {
       name: name.trim(),
@@ -164,6 +179,9 @@ export function EmployeeFormDrawer({
               onChange={(event) => setName(event.target.value)}
               placeholder="Asha Verma"
             />
+            {errors.name ? (
+              <p className="text-sm text-red-700">{errors.name}</p>
+            ) : null}
           </div>
 
           <div className="space-y-2">
@@ -175,6 +193,9 @@ export function EmployeeFormDrawer({
               onChange={(event) => setEmail(event.target.value)}
               placeholder="asha@dj.local"
             />
+            {errors.email ? (
+              <p className="text-sm text-red-700">{errors.email}</p>
+            ) : null}
           </div>
 
           {!isEditing ? (
@@ -188,6 +209,9 @@ export function EmployeeFormDrawer({
                 placeholder="Minimum 8 characters"
                 autoComplete="new-password"
               />
+              {errors.password ? (
+                <p className="text-sm text-red-700">{errors.password}</p>
+              ) : null}
             </div>
           ) : null}
 
@@ -291,11 +315,6 @@ export function EmployeeFormDrawer({
             </div>
           ) : null}
 
-          {validationError ? (
-            <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
-              {validationError}
-            </p>
-          ) : null}
         </div>
 
         <SheetFooter className="mt-6">

@@ -46,6 +46,9 @@ export function RetentionPolicyForm() {
   </Card>;
 }
 
+// Backend has no admin purge preview/execute routes yet (only the internal cron endpoint).
+const PURGE_AVAILABLE = false;
+
 export function PurgePreview() {
   const preview = usePreviewKycPurge();
   const execute = useExecuteKycPurge();
@@ -70,9 +73,9 @@ export function PurgePreview() {
   return <Card>
     <CardHeader><CardTitle className="flex items-center gap-2"><FileSearch className="h-4 w-4" /> Purge preview</CardTitle><CardDescription>Review the candidate count before any deletion. Legal holds are excluded from all purge operations.</CardDescription></CardHeader>
     <CardContent className="space-y-4">
-      <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={dryRun} disabled={preview.isPending}><FileSearch className="mr-2 h-4 w-4" />{preview.isPending ? "Previewing…" : "Run dry-run preview"}</Button><span className="self-center text-xs text-muted-foreground">A preview never deletes records.</span></div>
+      <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={dryRun} disabled={!PURGE_AVAILABLE || preview.isPending}><FileSearch className="mr-2 h-4 w-4" />{preview.isPending ? "Previewing…" : "Run dry-run preview"}</Button><span className="self-center text-xs text-muted-foreground">{PURGE_AVAILABLE ? "A preview never deletes records." : "Not available yet."}</span></div>
       {result && <div className="rounded-md border bg-muted/30 p-4"><p className="font-medium">{result.dryRun === false ? "Purge execution submitted" : "Dry-run results"}</p><div className="mt-3 grid gap-3 text-sm sm:grid-cols-3"><div><span className="block text-muted-foreground">Eligible records</span><strong>{result.eligibleCount ?? result.candidateCount ?? result.count ?? "—"}</strong></div><div><span className="block text-muted-foreground">Excluded by legal hold</span><strong>{result.legalHoldCount ?? result.heldCount ?? "—"}</strong></div><div><span className="block text-muted-foreground">Purge receipt</span><strong className="break-all">{result.receiptHash ?? result.purgeReceipt?.hash ?? "Created on execution"}</strong></div></div>{result.message && <p className="mt-3 text-sm text-muted-foreground">{result.message}</p>}</div>}
-      <div className="grid gap-3 md:grid-cols-[1fr_auto]"><div className="space-y-2"><Label htmlFor="purge-reason">Execution reason</Label><Input id="purge-reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Required for the audit record" disabled={!canRun || !policy.data?.isConfigured} /></div><Button className="self-end" variant="destructive" onClick={run} disabled={!canRun || !policy.data?.isConfigured || !confirmed || !reason.trim() || execute.isPending}><Play className="mr-2 h-4 w-4" />{execute.isPending ? "Submitting…" : "Run purge"}</Button></div>
+      <div className="grid gap-3 md:grid-cols-[1fr_auto]"><div className="space-y-2"><Label htmlFor="purge-reason">Execution reason</Label><Input id="purge-reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Required for the audit record" disabled={!canRun || !policy.data?.isConfigured} /></div><Button className="self-end" variant="destructive" onClick={run} disabled={!PURGE_AVAILABLE || !canRun || !policy.data?.isConfigured || !confirmed || !reason.trim() || execute.isPending}><Play className="mr-2 h-4 w-4" />{execute.isPending ? "Submitting…" : "Run purge"}</Button></div>
       <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" checked={confirmed} disabled={!canRun || !policy.data?.isConfigured} onChange={(e) => setConfirmed(e.target.checked)} /><span>I reviewed the dry-run results and authorize the purge run.</span></label>
       {!policy.data?.isConfigured && <p className="text-xs text-amber-700">Execution is locked until retention is configured and confirmed.</p>}
       {policy.data?.requiresApproval && !isSuperAdmin && <p className="text-xs text-muted-foreground">A super admin approval is required by the active policy.</p>}

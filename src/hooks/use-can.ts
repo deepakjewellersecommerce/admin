@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { isAxiosError } from "axios";
 import { useAdminMe } from "@/lib/react-query/admin-rbac-query";
 import { getFirstAllowedPath } from "@/config/nav";
 import type { MeAdmin, RoleSummary } from "@/lib/axios/admin-rbac-API";
@@ -12,6 +13,9 @@ export type CanContext = {
   landingPath: string;
   isLoading: boolean;
   isError: boolean;
+  /** HTTP status of the failed /admin/me request (undefined for network errors). */
+  errorStatus: number | undefined;
+  refetch: () => void;
 };
 
 /**
@@ -44,8 +48,12 @@ export function useCan(): CanContext {
         getFirstAllowedPath(isSuperAdmin, keys),
       isLoading: query.isLoading,
       isError: query.isError,
+      errorStatus: isAxiosError(query.error)
+        ? query.error.response?.status
+        : undefined,
+      refetch: () => void query.refetch(),
     };
-  }, [data, query.isLoading, query.isError]);
+  }, [data, query.isLoading, query.isError, query.error, query.refetch]);
 }
 
 export default useCan;

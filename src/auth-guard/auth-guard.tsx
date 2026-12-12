@@ -1,10 +1,12 @@
 import Logo from '@/components/common/logo';
 import { useCan } from '@/hooks/use-can';
+import SessionUnverified from '@/auth-guard/session-unverified';
+import { getAuthToken } from '@/lib/utils/auth';
 import { Fragment, PropsWithChildren } from 'react';
 import { Navigate } from 'react-router-dom';
 
 const AuthGuard = ({ children }: PropsWithChildren) => {
-    const { isLoading, isError } = useCan();
+    const { isLoading, isError, errorStatus, refetch } = useCan();
 
     if (isLoading)
         return (
@@ -16,7 +18,13 @@ const AuthGuard = ({ children }: PropsWithChildren) => {
         );
 
     if (isError) {
-        return <Navigate to="/auth/login" />;
+        // Only a rejected session (401) or a missing token means "log in again".
+        // 429, 5xx and network failures must not look like a logout.
+        if (errorStatus === 401 || !getAuthToken()) {
+            return <Navigate to="/auth/login" replace />;
+        }
+
+        return <SessionUnverified onRetry={refetch} />;
     }
 
     return <Fragment>{children}</Fragment>;

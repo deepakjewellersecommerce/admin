@@ -447,10 +447,19 @@ export function RoleEditor({
         </div>
 
         <DialogFooter>
+          {!name.trim() ? (
+            <p id="role-save-hint" className="self-center text-xs text-muted-foreground sm:mr-auto">
+              Enter a role name to continue
+            </p>
+          ) : null}
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={busy || !name.trim()}>
+          <Button
+            onClick={handleSave}
+            disabled={busy || !name.trim()}
+            aria-describedby={!name.trim() ? "role-save-hint" : undefined}
+          >
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
             {role ? "Save changes" : "Create role"}
           </Button>
