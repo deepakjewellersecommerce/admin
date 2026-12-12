@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment files (keep the template tracked)
+.env
+.env.*
+!.env.example
+
+# Vite config timestamp bundles
+vite.config.*.timestamp-*
