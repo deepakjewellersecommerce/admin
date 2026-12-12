@@ -254,77 +254,75 @@ export interface ManualOverrideInput {
 export const hardwareAPI = {
   // Devices ---------------------------------------------------------------
   getDevices: async (params: HardwareDeviceFilters = {}) => {
-    return instance.get("/admin/hardware/devices", { params });
+    return instance.get("/api/admin/hardware/devices", { params });
   },
 
   createDevice: async (payload: HardwareDeviceInput) => {
-    return instance.post("/admin/hardware/devices", payload);
+    return instance.post("/api/admin/hardware/devices", payload);
   },
 
   getDevice: async (id: string) => {
-    return instance.get(`/admin/hardware/devices/${id}`);
+    return instance.get(`/api/admin/hardware/devices/${id}`);
   },
 
   updateDevice: async (id: string, payload: Partial<HardwareDeviceInput>) => {
-    return instance.patch(`/admin/hardware/devices/${id}`, payload);
+    return instance.patch(`/api/admin/hardware/devices/${id}`, payload);
   },
 
   disableDevice: async (id: string, reason?: string) => {
-    return instance.patch(`/admin/hardware/devices/${id}`, {
+    return instance.patch(`/api/admin/hardware/devices/${id}`, {
       isActive: false,
       reason,
     });
   },
 
   pairDevice: async (id: string, payload: { regenerate?: boolean } = {}) => {
-    return instance.post(`/admin/hardware/devices/${id}/pair`, payload);
+    return instance.post(`/api/admin/hardware/devices/${id}/pair`, payload);
   },
 
   testDevice: async (id: string, payload: DeviceTestInput) => {
-    return instance.post(`/admin/hardware/devices/${id}/test`, payload);
+    return instance.post(`/api/admin/hardware/devices/${id}/test`, payload);
   },
 
   calibrateDevice: async (id: string, payload: CalibrationInput) => {
-    return instance.post(`/admin/hardware/devices/${id}/calibrate`, payload);
+    return instance.post(`/api/admin/hardware/devices/${id}/calibrate`, payload);
   },
 
   getDeviceTestRuns: async (id: string, params: DeviceTestRunFilters = {}) => {
-    return instance.get(`/admin/hardware/devices/${id}/test-runs`, { params });
+    return instance.get(`/api/admin/hardware/devices/${id}/test-runs`, { params });
   },
 
-  // Live readings (served by the bridge / device gateway) ----------------
-  getDeviceReadings: async (id: string, params: { limit?: number } = {}) => {
-    return instance.get(`/admin/hardware/devices/${id}/readings`, { params });
-  },
-
+  // Feature not built: the backend has no tare/zero routes (device commands are intentionally unbuilt).
   tareDevice: async (id: string, payload: { reason?: string } = {}) => {
-    return instance.post(`/admin/hardware/devices/${id}/tare`, payload);
+    return instance.post(`/api/admin/hardware/devices/${id}/tare`, payload);
   },
 
   zeroDevice: async (id: string, payload: { reason?: string } = {}) => {
-    return instance.post(`/admin/hardware/devices/${id}/zero`, payload);
+    return instance.post(`/api/admin/hardware/devices/${id}/zero`, payload);
   },
 
   // Health / diagnostics --------------------------------------------------
   getHealth: async () => {
-    return instance.get("/admin/hardware/health");
+    return instance.get("/api/admin/hardware/health");
   },
 
-  getTestRuns: async (params: DeviceTestRunFilters = {}) => {
-    return instance.get("/admin/hardware/test-runs", { params });
+  // No cross-device list route exists; the backend only serves runs per device.
+  getTestRuns: async ({ device, ...params }: DeviceTestRunFilters = {}) => {
+    if (!device) throw new Error("Select a device to view its test runs");
+    return instance.get(`/api/admin/hardware/devices/${device}/test-runs`, { params });
   },
 
   // Weight captures -------------------------------------------------------
   createWeightCapture: async (payload: WeightCaptureInput) => {
-    return instance.post("/admin/hardware/weight-captures", payload);
+    return instance.post("/api/admin/hardware/weight-captures", payload);
   },
 
   getWeightCapture: async (id: string) => {
-    return instance.get(`/admin/hardware/weight-captures/${id}`);
+    return instance.get(`/api/admin/hardware/weight-captures/${id}`);
   },
 
   overrideWeightCapture: async (payload: ManualOverrideInput) => {
-    return instance.post("/admin/hardware/weight-captures/override", payload);
+    return instance.post("/api/admin/hardware/weight-captures/override", payload);
   },
 };
 

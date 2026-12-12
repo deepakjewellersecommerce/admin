@@ -1,5 +1,5 @@
 
-import { useEffect, useState, useMemo } from "react";
+import { Fragment, useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import LoadingScreen from "../common/loading-screen";
 import Product from "./product";
@@ -617,7 +617,7 @@ const ProductList = () => {
                       const isExpanded = expandedProductId === productId;
 
                       return (
-                        <>
+                        <Fragment key={productId || row.id}>
                           <TableRow
                             key={row.id}
                             className="border-b border-border/40 hover:bg-muted/30 transition-colors"
@@ -660,7 +660,7 @@ const ProductList = () => {
                               colSpan={colCount}
                             />
                           )}
-                        </>
+                        </Fragment>
                       );
                     })
                   ) : (

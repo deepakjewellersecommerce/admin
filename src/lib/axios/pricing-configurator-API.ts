@@ -306,72 +306,72 @@ export interface HotSwapEventListParams {
 // ---------------------------------------------------------------------------
 
 export const getPricingConfig = async (params: PricingScope) => {
-  const response = await instance.get("/admin/pricing/config", { params });
+  const response = await instance.get("/api/admin/pricing/config", { params });
   return response.data;
 };
 
 export const savePricingConfig = async (payload: SavePricingConfigPayload) => {
-  const response = await instance.put("/admin/pricing/config", payload);
+  const response = await instance.put("/api/admin/pricing/config", payload);
   return response.data;
 };
 
 export const getWeightBands = async (params: PricingScope) => {
-  const response = await instance.get("/admin/pricing/weight-bands", { params });
+  const response = await instance.get("/api/admin/pricing/weight-bands", { params });
   return response.data;
 };
 
 export const saveWeightBands = async (
   payload: PricingScope & { weightBands: WeightBand[] }
 ) => {
-  const response = await instance.put("/admin/pricing/weight-bands", payload);
+  const response = await instance.put("/api/admin/pricing/weight-bands", payload);
   return response.data;
 };
 
 export const getRatePolicy = async (params: PricingScope) => {
-  const response = await instance.get("/admin/pricing/rate-policy", { params });
+  const response = await instance.get("/api/admin/pricing/rate-policy", { params });
   return response.data;
 };
 
 export const saveRatePolicy = async (
   payload: PricingScope & { ratePolicy: RatePolicy }
 ) => {
-  const response = await instance.put("/admin/pricing/rate-policy", payload);
+  const response = await instance.put("/api/admin/pricing/rate-policy", payload);
   return response.data;
 };
 
 export const previewPricing = async (payload: PricingPreviewInput) => {
-  const response = await instance.post("/admin/pricing/preview", payload);
+  const response = await instance.post("/api/admin/pricing/preview", payload);
   return response.data;
 };
 
 export const getPricingImpact = async (
   payload: PricingScope & { pricingMode?: PricingMode; fixedMrp?: number | null }
 ) => {
-  const response = await instance.post("/admin/pricing/impact", payload);
+  const response = await instance.post("/api/admin/pricing/impact", payload);
   return response.data;
 };
 
 export const confirmPricingDefaults = async (payload: ConfirmDefaultsPayload) => {
-  const response = await instance.post("/admin/pricing/confirm-defaults", payload);
+  const response = await instance.post("/api/admin/pricing/confirm-defaults", payload);
   return response.data;
 };
 
 export const getFreezeHistory = async (
   params: PricingScope & { limit?: number }
 ) => {
-  const response = await instance.get("/admin/pricing/freeze-history", { params });
+  const response = await instance.get("/api/admin/pricing/freeze-history", { params });
   return response.data;
 };
 
 export const freezePricingComponent = async (payload: FreezeComponentPayload) => {
-  const response = await instance.post("/admin/pricing/freeze", payload);
+  const response = await instance.post("/api/admin/pricing/freeze", payload);
   return response.data;
 };
 
 export const unfreezePricingComponent = async (
   payload: PricingScope & { componentKey: string; reason?: string }
 ) => {
-  const response = await instance.post("/admin/pricing/unfreeze", payload);
+  const response = await instance.post("/api/admin/pricing/unfreeze", payload);
   return response.data;
 };
 
@@ -380,12 +380,12 @@ export const unfreezePricingComponent = async (
 // ---------------------------------------------------------------------------
 
 export const getHotSwapPolicies = async (params: HotSwapPolicyListParams = {}) => {
-  const response = await instance.get("/admin/hot-swap-policies", { params });
+  const response = await instance.get("/api/admin/hot-swap-policies", { params });
   return response.data;
 };
 
 export const createHotSwapPolicy = async (payload: HotSwapPolicyPayload) => {
-  const response = await instance.post("/admin/hot-swap-policies", payload);
+  const response = await instance.post("/api/admin/hot-swap-policies", payload);
   return response.data;
 };
 
@@ -393,22 +393,22 @@ export const updateHotSwapPolicy = async (
   id: string,
   payload: Partial<HotSwapPolicyPayload>
 ) => {
-  const response = await instance.patch(`/admin/hot-swap-policies/${id}`, payload);
+  const response = await instance.patch(`/api/admin/hot-swap-policies/${id}`, payload);
   return response.data;
 };
 
 export const deleteHotSwapPolicy = async (id: string) => {
-  const response = await instance.delete(`/admin/hot-swap-policies/${id}`);
+  const response = await instance.delete(`/api/admin/hot-swap-policies/${id}`);
   return response.data;
 };
 
 export const simulateHotSwap = async (payload: HotSwapSimulationInput) => {
-  const response = await instance.post("/admin/hot-swap/simulate", payload);
+  const response = await instance.post("/api/admin/hot-swap/simulate", payload);
   return response.data;
 };
 
 export const getHotSwapEvents = async (params: HotSwapEventListParams = {}) => {
-  const response = await instance.get("/admin/hot-swap/events", { params });
+  const response = await instance.get("/api/admin/hot-swap/events", { params });
   return response.data;
 };
 

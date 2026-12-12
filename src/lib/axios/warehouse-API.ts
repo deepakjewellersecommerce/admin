@@ -277,92 +277,92 @@ export const warehouseAPI = {
   // Nodes
   // ---------------------------------------------------------------------
   getNodes: async (params: NodeFilters = {}) => {
-    return instance.get("/admin/inventory/nodes", { params });
+    return instance.get("/api/admin/inventory/nodes", { params });
   },
 
   getNodeTree: async (params: NodeFilters = {}) => {
-    return instance.get("/admin/inventory/nodes/tree", { params });
+    return instance.get("/api/admin/inventory/nodes/tree", { params });
   },
 
   getNode: async (id: string) => {
-    return instance.get(`/admin/inventory/nodes/${id}`);
+    return instance.get(`/api/admin/inventory/nodes/${id}`);
   },
 
   createNode: async (payload: BoxCreatePayload) => {
-    return instance.post("/admin/inventory/nodes", payload);
+    return instance.post("/api/admin/inventory/nodes", payload);
   },
 
   updateNode: async (id: string, payload: Partial<BoxCreatePayload>) => {
-    return instance.patch(`/admin/inventory/nodes/${id}`, payload);
+    return instance.patch(`/api/admin/inventory/nodes/${id}`, payload);
   },
 
   moveNode: async (id: string, payload: { parent: string | null; reason?: string }) => {
-    return instance.post(`/admin/inventory/nodes/${id}/move`, payload);
+    return instance.post(`/api/admin/inventory/nodes/${id}/move`, payload);
   },
 
   deleteNode: async (id: string) => {
-    return instance.delete(`/admin/inventory/nodes/${id}`);
+    return instance.delete(`/api/admin/inventory/nodes/${id}`);
   },
 
   // ---------------------------------------------------------------------
   // Boxes
   // ---------------------------------------------------------------------
   getBoxContents: async (id: string, params: { page?: number; limit?: number; includeTags?: boolean } = {}) => {
-    return instance.get(`/admin/inventory/boxes/${id}/contents`, { params });
+    return instance.get(`/api/admin/inventory/boxes/${id}/contents`, { params });
   },
 
   openBox: async (id: string, payload: { reason: string; sealId?: string }) => {
-    return instance.post(`/admin/inventory/boxes/${id}/open`, payload);
+    return instance.post(`/api/admin/inventory/boxes/${id}/open`, payload);
   },
 
   resealBox: async (id: string, payload: { sealId?: string; epcHash?: string; reason?: string; notes?: string } = {}) => {
-    return instance.post(`/admin/inventory/boxes/${id}/reseal`, payload);
+    return instance.post(`/api/admin/inventory/boxes/${id}/reseal`, payload);
   },
 
   // ---------------------------------------------------------------------
   // Balances / ledger
   // ---------------------------------------------------------------------
   getBalances: async (params: BalanceFilters = {}) => {
-    return instance.get("/admin/inventory/balances", { params });
+    return instance.get("/api/admin/inventory/balances", { params });
   },
 
   getMovements: async (params: MovementFilters = {}) => {
-    return instance.get("/admin/inventory/movements", { params });
+    return instance.get("/api/admin/inventory/movements", { params });
   },
 
   getMovement: async (id: string) => {
-    return instance.get(`/admin/inventory/movements/${id}`);
+    return instance.get(`/api/admin/inventory/movements/${id}`);
   },
 
   createReceipt: async (payload: ReceiptPayload) => {
-    return instance.post("/admin/inventory/receipts", payload);
+    return instance.post("/api/admin/inventory/receipts", payload);
   },
 
   createSale: async (payload: SalePayload) => {
-    return instance.post("/admin/inventory/sales", payload);
+    return instance.post("/api/admin/inventory/sales", payload);
   },
 
   reverseSale: async (id: string, payload: { reason: string; quantity?: number; [key: string]: unknown }) => {
-    return instance.post(`/admin/inventory/sales/${id}/reverse`, payload);
+    return instance.post(`/api/admin/inventory/sales/${id}/reverse`, payload);
   },
 
   // ---------------------------------------------------------------------
   // Search / reporting
   // ---------------------------------------------------------------------
   findInventory: async (params: { q: string; page?: number; limit?: number }) => {
-    return instance.get("/admin/inventory/find", { params });
+    return instance.get("/api/admin/inventory/find", { params });
   },
 
   getLowStock: async (params: { threshold?: number; page?: number; limit?: number } = {}) => {
-    return instance.get("/admin/inventory/low-stock", { params });
+    return instance.get("/api/admin/inventory/low-stock", { params });
   },
 
   getReport: async (params: { node?: string; categoryId?: string; metalScope?: string; [key: string]: unknown } = {}) => {
-    return instance.get("/admin/inventory/report", { params });
+    return instance.get("/api/admin/inventory/report", { params });
   },
 
   reconcile: async (payload: { node?: string; product?: string; variant?: string; dryRun?: boolean } = {}) => {
-    return instance.post("/admin/inventory/reconcile", payload);
+    return instance.post("/api/admin/inventory/reconcile", payload);
   },
 };
 

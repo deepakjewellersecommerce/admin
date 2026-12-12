@@ -361,23 +361,3 @@ export const useGetProductImages = (productId: string, colorId: string) => {
  */
 // Dynamic pricing hook removed - not applicable for this catalog
 
-/**
- * Hook to update inventory levels for a product
- */
-export const useUpdateProductStock = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ inventoryId, stockCount }: { inventoryId: string, stockCount: number }) => 
-      productAPI.updateProductStock(inventoryId, stockCount),
-    onSuccess: () => {
-      toast.success("Product stock updated successfully!");
-      queryClient.invalidateQueries({ queryKey: ["products"] });
-      // Invalidate product detail and low stock caches
-      queryClient.invalidateQueries({ queryKey: ["product"] });
-      queryClient.invalidateQueries({ queryKey: ["lowStockProducts"] });
-    },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.error || "Failed to update product stock");
-    },
-  });
-};

@@ -151,7 +151,7 @@ export const productAPI = {
   },
   getLowStockProducts: async (threshold = 5) => {
     // Use the inventory admin endpoint for low-stock data (admin UI)
-    return instance.get('/admin/inventory/low-stock', { params: { threshold } });
+    return instance.get('/api/admin/inventory/low-stock', { params: { threshold } });
   },
   updateProductPricing: async (productId: string) => {
     // Use admin product pricing update endpoint (PUT)
@@ -161,14 +161,4 @@ export const productAPI = {
     return instance.post('/admin/product/bulk-update-pricing');
   },
   // Dynamic pricing endpoints removed
-  /**
-   * Updates inventory levels for a product
-   * @param productId The product ID
-   * @param stockCount New stock count
-   * @returns Promise with updated product data
-   */
-  updateProductStock: async (inventoryId: string, stockCount: number) => {
-    // Inventory update endpoint expects an inventoryId
-    return instance.put(`/admin/inventory/${inventoryId}/stock`, { stock: stockCount });
-  },
 };

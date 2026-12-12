@@ -57,7 +57,7 @@ export interface KycUploadPayload {
 
 export const kycAPI = {
   getCustomerDocuments: (customerId: string, params: KycListParams = {}) =>
-    instance.get(`/admin/customers/${customerId}/kyc`, { params }),
+    instance.get(`/api/admin/customers/${customerId}/kyc`, { params }),
   uploadDocument: (customerId: string, payload: KycUploadPayload) => {
     const body = new FormData();
     body.append("purpose", payload.purpose);
@@ -66,20 +66,20 @@ export const kycAPI = {
     body.append("consentGiven", String(payload.consentGiven));
     body.append("consentVersion", payload.consentVersion);
     payload.files.forEach((file) => body.append("files", file));
-    return instance.post(`/admin/customers/${customerId}/kyc`, body);
+    return instance.post(`/api/admin/customers/${customerId}/kyc`, body);
   },
-  getDocument: (id: string) => instance.get(`/admin/kyc/${id}`),
-  revealDocument: (id: string, reason: string) => instance.post(`/admin/kyc/${id}/reveal`, { reason }),
-  verifyDocument: (id: string) => instance.post(`/admin/kyc/${id}/verify`),
-  rejectDocument: (id: string, reason: string) => instance.post(`/admin/kyc/${id}/reject`, { reason }),
-  setLegalHold: (id: string, payload: { legalHold: boolean; reason?: string }) => instance.post(`/admin/kyc/${id}/legal-hold`, payload),
-  purgeDocument: (id: string, payload: { reason: string; approvalId?: string }) => instance.delete(`/admin/kyc/${id}`, { data: payload }),
-  getExpiring: (params: { withinDays?: number; page?: number; limit?: number } = {}) => instance.get("/admin/kyc/expiring", { params }),
-  getAccessLogs: (params: { customerId?: string; documentId?: string; page?: number; limit?: number } = {}) => instance.get("/admin/kyc/access-logs", { params }),
-  getRetentionPolicy: () => instance.get("/admin/settings/kyc-retention"),
-  updateRetentionPolicy: (payload: KycRetentionPolicy) => instance.put("/admin/settings/kyc-retention", payload),
-  previewPurge: () => instance.post("/admin/kyc/purge/preview"),
-  executePurge: (payload: { approvalId?: string; reason: string }) => instance.post("/admin/kyc/purge", payload),
+  getDocument: (id: string) => instance.get(`/api/admin/kyc/${id}`),
+  revealDocument: (id: string, reason: string) => instance.post(`/api/admin/kyc/${id}/reveal`, { reason }),
+  verifyDocument: (id: string) => instance.post(`/api/admin/kyc/${id}/verify`),
+  rejectDocument: (id: string, reason: string) => instance.post(`/api/admin/kyc/${id}/reject`, { reason }),
+  setLegalHold: (id: string, payload: { legalHold: boolean; reason?: string }) => instance.post(`/api/admin/kyc/${id}/legal-hold`, payload),
+  purgeDocument: (id: string, payload: { reason: string; approvalId?: string }) => instance.delete(`/api/admin/kyc/${id}`, { data: payload }),
+  getExpiring: (params: { withinDays?: number; page?: number; limit?: number } = {}) => instance.get("/api/admin/kyc/expiring", { params }),
+  getAccessLogs: (params: { customerId?: string; documentId?: string; page?: number; limit?: number } = {}) => instance.get("/api/admin/kyc/access-logs", { params }),
+  getRetentionPolicy: () => instance.get("/api/admin/settings/kyc-retention"),
+  updateRetentionPolicy: (payload: KycRetentionPolicy) => instance.put("/api/admin/settings/kyc-retention", payload),
+  previewPurge: () => instance.post("/api/admin/kyc/purge/preview"),
+  executePurge: (payload: { approvalId?: string; reason: string }) => instance.post("/api/admin/kyc/purge", payload),
 };
 
 export default kycAPI;

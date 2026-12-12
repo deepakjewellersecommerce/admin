@@ -9,7 +9,6 @@ import hardwareAPI, {
   type HardwareDeviceFilters,
   type HardwareDeviceInput,
   type HardwareHealthSummary,
-  type HardwareReading,
   type ManualOverrideInput,
   type WeightCapture,
   type WeightCaptureInput,
@@ -67,8 +66,6 @@ export const normalizeWeightCapture = (raw: any): WeightCapture | null => {
   return (payload.capture ?? payload.weightCapture ?? payload) as WeightCapture;
 };
 
-export const normalizeReadings = (raw: any): HardwareReading[] =>
-  listFrom<HardwareReading>(raw, ["readings", "items", "results"]);
 
 export const normalizePagination = (raw: any) => {
   const payload = unwrapHardwarePayload(raw);
@@ -119,10 +116,22 @@ export const useHardwareHealth = (options: { refetchInterval?: number } = {}) =>
     refetchInterval: options.refetchInterval ?? 30 * 1000,
   });
 
+// Backend serves runs per device only; type/result/date filters are applied here.
 export const useHardwareTestRuns = (params: DeviceTestRunFilters = {}) =>
   useQuery({
     queryKey: ["hardware-test-runs", params],
-    queryFn: async () => normalizeDeviceTestRuns(await hardwareAPI.getTestRuns(params)),
+    queryFn: async () => {
+      const runs = normalizeDeviceTestRuns(await hardwareAPI.getTestRuns(params));
+      const start = params.startDate ? new Date(params.startDate).getTime() : -Infinity;
+      const end = params.endDate ? new Date(params.endDate).getTime() + 86_400_000 : Infinity;
+      return runs.filter((run) => {
+        const at = new Date(run.createdAt ?? 0).getTime();
+        return (!params.type || run.testType === params.type)
+          && (!params.result || run.result === params.result)
+          && at >= start && at < end;
+      });
+    },
+    enabled: Boolean(params.device),
     staleTime: 15 * 1000,
   });
 
@@ -132,19 +141,6 @@ export const useDeviceTestRuns = (id?: string, params: DeviceTestRunFilters = {}
     queryFn: async () => normalizeDeviceTestRuns(await hardwareAPI.getDeviceTestRuns(id as string, params)),
     enabled: Boolean(id),
     staleTime: 15 * 1000,
-  });
-
-export const useDeviceReadings = (
-  id?: string,
-  options: { limit?: number; refetchInterval?: number } = {}
-) =>
-  useQuery({
-    queryKey: ["hardware-device-readings", id, options.limit],
-    queryFn: async () => normalizeReadings(await hardwareAPI.getDeviceReadings(id as string, { limit: options.limit })),
-    enabled: Boolean(id),
-    staleTime: 0,
-    retry: false,
-    refetchInterval: options.refetchInterval,
   });
 
 export const useWeightCapture = (id?: string) =>
